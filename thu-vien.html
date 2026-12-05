@@ -376,7 +376,7 @@
                             <div class="pstat"><b id="statClicks">…</b><span>🪽 Lần bước vô</span></div>
             </div>
             <div class="tag-cloud">
-              <span class="tag-pill">#WLW</span>
+              <span class="tag-pill">#REQ</span>
               <span class="tag-pill">#Hiện đại</span>
               <span class="tag-pill">#Cổ trang</span>
               <span class="tag-pill">#ABO</span>
@@ -410,13 +410,13 @@
           </div>
           <div class="chips" id="chips">
             <button class="chip active" data-filter="all">Tất cả</button>
-            <button class="chip" data-filter="#WLW">WLW</button>
             <button class="chip" data-filter="genre:hiện đại">Hiện đại</button>
             <button class="chip" data-filter="genre:cổ trang">Cổ trang</button>
             <button class="chip" data-filter="genre:aob">AOB</button>
             <button class="chip" data-filter="genre:khác">Khác</button>
             <button class="chip" data-filter="liked">❤️ Yêu thích</button>
             <button class="chip" data-filter="pinned">📌 Đã ghim</button>
+            <button class="chip" data-filter="req">💌 REQ</button>
           </div>
         </div>
 
@@ -424,13 +424,13 @@
           <div class="toolbar">
             <select id="filter" class="select">
               <option value="all">Tất cả nhóm</option>
-              <option value="#WLW">#WLW</option>
               <option value="genre:aob">AOB</option>
               <option value="genre:hiện đại">Hiện đại</option>
               <option value="genre:cổ trang">Cổ trang</option>
               <option value="genre:khác">Khác</option>
               <option value="liked">❤️ Yêu thích</option>
               <option value="pinned">📌 Đã ghim</option>
+              <option value="req">💌 REQ</option>
             </select>
             <select id="sort" class="select">
               <option value="default">Mặc định</option>
@@ -628,12 +628,13 @@
       if (filterVal === 'genre:khác') return classifyChar(item).primary === 'khác';
       if (filterVal === 'liked')  return likedSet.has(item.name);
       if (filterVal === 'pinned') return pinnedLocal.includes(item.name);
+      if (filterVal === 'req') return (item.tag || '').indexOf('#REQ') !== -1;
       return parseTags(item.tag).some(t => t === filterVal);
     }
 
     // Nhãn hiển thị thân thiện cho trạng thái filter đang chọn
     function filterLabel(v){
-      const map = { 'all': 'tất cả nhóm', '#WLW': '#WLW', 'genre:aob': 'AOB', 'genre:hiện đại': 'Hiện đại', 'genre:cổ trang': 'Cổ trang', 'genre:khác': 'Khác', 'liked': '❤️ Yêu thích', 'pinned': '📌 Đã ghim' };
+      const map = { 'all': 'tất cả nhóm', '#WLW': '#WLW', 'genre:aob': 'AOB', 'genre:hiện đại': 'Hiện đại', 'genre:cổ trang': 'Cổ trang', 'genre:khác': 'Khác', 'liked': '❤️ Yêu thích', 'pinned': '📌 Đã ghim', 'req': '💌 REQ' };
       return map[v] || v;
     }
 
