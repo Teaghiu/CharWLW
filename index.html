@@ -300,26 +300,165 @@
   }
   </style>
   <script>if(location.hash==='#library'){location.replace('thu-vien.html');}</script>
+  <link rel="stylesheet" href="palm.css?v=palm1">
+<style>
+/* ── SPLASH palm city ─────────────────────────────────────────── */
+body.sky #splash{
+  background:linear-gradient(178deg,#4774AE 0%,#5B87BF 26%,#9AC9CF 58%,#F3D7C6 82%,#EDA082 100%) !important;
+  cursor:default;overflow:hidden;
+}
+body.sky #splash.hide{opacity:0;visibility:hidden;pointer-events:none;transform:none}
+.pc-sp{position:absolute;inset:0;pointer-events:none}
+.pc-sp-sun{position:absolute;left:50%;top:16%;width:150px;height:150px;margin-left:-75px;border-radius:50%;
+  background:radial-gradient(circle,#FFF3D8 0%,rgba(255,229,190,.75) 42%,rgba(237,160,130,0) 72%)}
+.pc-sp-haze{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 118%,rgba(255,255,255,.6),transparent 60%)}
+.pc-sp-skyline{position:absolute;left:0;right:0;bottom:52px;width:100%;height:34vh;max-height:260px}
+.pc-sp-water{position:absolute;left:0;right:0;bottom:0;width:100%;height:64px}
+body.sky .splash-content{align-items:center;justify-content:center;padding:0 7vw;position:relative;z-index:2}
+body.sky .splash-icon{width:112px;height:112px;border-radius:28px;background:#fff;padding:0;overflow:hidden;
+  box-shadow:0 18px 44px rgba(18,45,72,.34),0 0 0 6px rgba(255,255,255,.22);animation:none;margin:0 0 20px}
+body.sky .splash-icon img{width:100%;height:100%;object-fit:cover;display:block}
+body.sky .splash-title{font-family:'Playfair Display',serif;font-size:clamp(46px,13.5vw,64px);font-weight:700;
+  color:#fff;text-shadow:0 6px 26px rgba(18,45,72,.42);letter-spacing:-.015em;margin:0;background:none;-webkit-text-fill-color:currentColor}
+body.sky .splash-desc{margin:10px 0 30px;color:#fff;opacity:.94}
+body.sky .splash-desc span{font-size:12.5px;font-weight:900;letter-spacing:.26em;
+  padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.5)}
+body.sky .sp-go{min-height:58px;padding:0 46px;border-radius:999px;background:#EDA082;color:#3D1F12;
+  font-weight:900;font-size:17px;letter-spacing:.08em;border:0;
+  box-shadow:0 16px 34px rgba(217,130,95,.48),inset 0 -4px 0 #D9825F}
+body.sky .sp-go:active{transform:translateY(2px) scale(.985)}
+.pc-sp-tag{margin:16px 0 0;font-size:11.5px;font-weight:900;letter-spacing:.2em;color:rgba(255,255,255,.82);text-transform:uppercase}
+body.sky .sp-bird{width:46px;height:46px;margin-bottom:6px;animation:spFly 1.6s linear forwards paused;filter:drop-shadow(0 6px 10px rgba(18,45,72,.35))}
+body.sky .sp-bird img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff;border:2px solid #fff}
+body.sky .sp-bar{height:10px;background:rgba(255,255,255,.5)}
+body.sky .sp-bar i{background:linear-gradient(90deg,#EDA082,#FFF3D8)}
+body.sky .sp-load{top:56%}
+
+/* ── THẺ NHÂN VẬT · phong cách ảnh bìa Palm City ──────────────── */
+.sel-top{padding:2px 4px 0}
+body.sky .hs-label{font-size:16px;font-weight:900;letter-spacing:.01em;color:var(--pc-ink)}
+body.sky .hs-counter{font-size:12.5px;font-weight:900;color:var(--pc-ink-3);letter-spacing:.04em}
+.sel-rand{border:1px solid var(--pc-line)!important;background:var(--pc-white)!important;color:var(--pc-blue)!important;
+  min-width:44px;min-height:44px;box-shadow:var(--pc-shadow-sm)}
+body.pc-night .sel-rand{background:rgba(255,255,255,.07)!important;color:#CDE4EA!important}
+
+.sel-deck{min-height:360px}
+.sel-back{border-radius:24px;filter:saturate(1) brightness(1);opacity:.55;inset:12px 12px 0;box-shadow:none}
+body.sky .sel-card{border-radius:24px;background:#fff;box-shadow:var(--pc-shadow);border:1px solid rgba(255,255,255,.5)}
+body.pc-night .sel-card{background:#142A3E;border-color:rgba(154,201,207,.18)}
+
+/* ảnh: phủ 1 lớp blue của Palm City để ảnh nào cũng đồng bộ tông */
+body.sky .sel-card .hs-stage{flex:0 0 58%}
+/* khung thẻ phải vừa 1 màn hình, chừa chỗ cho đĩa nhạc 56px ở góc phải dưới */
+body.sky #featured{min-height:calc(100dvh - var(--pc-top-bar) - 58px)!important;
+  padding:8px 0 122px!important}   /* chừa chỗ cho đĩa nhạc 56px để không đè nút CTA */
+body.sky .sel-deck{min-height:300px}
+/* dải tối ở chân ảnh: bảo đảm tên + chip trắng luôn đọc được trên MỌI ảnh */
+body.sky .sel-card .hs-stage::after{
+  background:linear-gradient(to top,rgba(9,26,44,.94) 0,rgba(9,26,44,.86) 84px,rgba(9,26,44,.34) 150px,rgba(9,26,44,0) 210px),
+             linear-gradient(180deg,rgba(71,116,174,.26) 0,rgba(71,116,174,.04) 34%,rgba(237,160,130,.12) 100%);
+}
+body.pc-night .sel-card .hs-stage::after{
+  background:linear-gradient(to top,rgba(6,16,26,.96) 0,rgba(6,16,26,.88) 84px,rgba(6,16,26,.36) 150px,rgba(6,16,26,0) 210px),
+             linear-gradient(180deg,rgba(27,55,82,.42) 0,rgba(27,55,82,.08) 40%,rgba(154,201,207,.12) 100%);
+}
+body.sky .hs-stage .hero-photo{filter:saturate(1.04) contrast(1.02)}
+
+/* khối chữ trên ảnh: chân ảnh có dải tối để chữ trắng luôn đạt WCAG */
+.sel-info{margin-top:-66px;padding:0 18px 16px;gap:8px}
+body.sky .sel-info .hs-name{
+  font-family:'Playfair Display',serif;font-size:clamp(26px,8vw,34px);line-height:1.1;font-weight:700;
+  color:#fff;text-shadow:0 2px 18px rgba(9,26,44,.65);letter-spacing:-.01em}
+body.pc-night .sel-info .hs-name{color:#F2FAFD}
+
+.sel-chips span{background:rgba(9,26,44,.46)!important;border:1px solid rgba(255,255,255,.5)!important;
+  color:#fff!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:5px 12px;border-radius:999px;
+  text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sel-slogan{font-family:'Playfair Display',serif;font-style:italic;font-size:14px;line-height:1.55;
+  color:var(--pc-ink-2);border-left:2px solid var(--pc-mint-d);padding-left:11px;margin-top:2px}
+body.pc-night .sel-slogan{color:#B7CBDA;border-left-color:var(--pc-mint)}
+
+/* nút hành động chính: peach của Palm City */
+body.sky .hs-open.btn.primary,body.sky .btn.primary{
+  min-height:56px;border-radius:16px!important;background:var(--pc-peach)!important;color:#3D1F12!important;
+  font-weight:900;font-size:15.5px;letter-spacing:.02em;border:0!important;
+  box-shadow:0 12px 28px rgba(217,130,95,.38),inset 0 -3px 0 var(--pc-peach-d)!important}
+body.pc-night .hs-open.btn.primary,body.pc-night .btn.primary{
+  background:var(--pc-mint)!important;color:#0C2230!important;box-shadow:0 12px 28px rgba(154,201,207,.28),inset 0 -3px 0 var(--pc-mint-d)!important}
+
+/* ── chuyển khung: dọc thì 1 khung, ngang thì 2 cột cùng lúc ──── */
+body[data-pcview="lib"] #featured{display:none!important}
+body[data-pcview="hero"] #pcLib{display:none!important}
+@media (orientation:landscape) and (min-height:340px){
+  body[data-pcview] #featured{display:flex!important}
+  body[data-pcview] #pcLib{display:block!important}
+  /* hero gọn cho màn ngang thấp */
+  body[data-pcview] #featured{align-items:stretch!important}
+  body[data-pcview].sky #featured .hero-select{height:100%!important}
+  body[data-pcview].sky #featured .hero-select .sel-deck{flex:1 1 0!important;min-height:140px!important}
+  body[data-pcview] #featured .sel-deck{flex:1 1 auto;min-height:0}
+  body[data-pcview] #featured .sel-card{inset:0 0 10px}
+  body[data-pcview] #featured .sel-card .hs-stage{flex:0 0 52%}
+  body[data-pcview] #featured .sel-info{margin-top:-52px;padding:0 14px 12px;gap:6px}
+  body[data-pcview] #featured .sel-chips{max-height:26px;overflow:hidden}
+  body[data-pcview] #featured .sel-slogan{display:none}
+  body[data-pcview] #featured .hs-open{min-height:46px;font-size:14px}
+  body[data-pcview] #featured .hs-counter{font-size:12px}
+  body[data-pcview] #featured .sel-top{padding-bottom:2px}
+}
+</style>
 </head>
 
 <body class="sky sp-open">
 <script>try{if(localStorage.getItem('skyNight')==='1')document.body.classList.add('night')}catch(e){}</script>
   <!-- MÀN 1 · Splash -->
+    <!-- MÀN 1 · Splash — Palm City -->
   <div id="splash" role="dialog" aria-label="TeaGhiu · Thư viện Character">
-    <div class="sp-sky" aria-hidden="true">
-      <i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i>
-      <span class="bd b1">🕊️</span><span class="bd b2">🐦</span><span class="bd b3">🐦</span>
+    <div class="pc-sp" aria-hidden="true">
+      <span class="pc-sp-sun"></span>
+      <span class="pc-sp-haze"></span>
+      <svg class="pc-sp-skyline" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="rgba(43,76,119,.30)">
+          <rect x="6" y="62" width="16" height="58"/><rect x="26" y="48" width="12" height="72"/>
+          <rect x="44" y="70" width="20" height="50"/><rect x="68" y="38" width="14" height="82"/>
+          <rect x="86" y="58" width="10" height="62"/><rect x="100" y="74" width="24" height="46"/>
+          <rect x="150" y="44" width="13" height="76"/><rect x="168" y="64" width="18" height="56"/>
+          <rect x="190" y="30" width="12" height="90"/><rect x="206" y="56" width="22" height="64"/>
+          <rect x="232" y="68" width="14" height="52"/><rect x="252" y="40" width="16" height="80"/>
+          <rect x="274" y="60" width="20" height="60"/><rect x="298" y="50" width="12" height="70"/>
+          <rect x="316" y="72" width="22" height="48"/><rect x="344" y="56" width="15" height="64"/>
+          <rect x="364" y="66" width="26" height="54"/>
+        </g>
+        <g fill="rgba(154,201,207,.55)">
+          <rect x="20" y="80" width="4" height="4"/><rect x="72" y="52" width="4" height="4"/>
+          <rect x="154" y="58" width="4" height="4"/><rect x="194" y="44" width="4" height="4"/>
+          <rect x="256" y="54" width="4" height="4"/><rect x="348" y="70" width="4" height="4"/>
+        </g>
+      </svg>
+      <svg class="pc-sp-water" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0 H400 V40 H0Z" fill="#9AC9CF"/>
+        <path d="M0 8 Q50 0 100 8 T200 8 T300 8 T400 8" stroke="rgba(255,255,255,.55)" fill="none" stroke-width="2"/>
+        <path d="M0 20 Q60 12 120 20 T240 20 T360 20" stroke="rgba(255,255,255,.38)" fill="none" stroke-width="2"/>
+        <path d="M0 32 Q70 24 140 32 T280 32 T400 32" stroke="rgba(255,255,255,.22)" fill="none" stroke-width="2"/>
+      </svg>
     </div>
+
     <div class="splash-content">
-      <div class="splash-icon" id="splashIcon" aria-hidden="true">🕊️</div>
+      <div class="splash-icon" id="splashIcon" aria-hidden="true"><img src="icon-512.png" alt=""></div>
       <h1 class="splash-title">TeaGhiu</h1>
-      <p class="splash-desc">THƯ VIỆN CHARACTER</p>
-      <button type="button" class="sp-go" id="splashGo">🌤️ GHÉ VÔ</button>
+      <p class="splash-desc"><span>THƯ VIỆN CHARACTER</span></p>
+      <button type="button" class="sp-go" id="splashGo">GHÉ VÔ</button>
+      <p class="pc-sp-tag">PALM CITY · 141 nhân vật</p>
     </div>
-    <div class="sp-load" aria-hidden="true"><span class="sp-bird">🕊️</span><div class="sp-bar"><i></i></div></div>
+
+    <div class="sp-load" aria-hidden="true">
+      <span class="sp-bird"><img src="icon-512.png" alt=""></span>
+      <div class="sp-bar"><i></i></div>
+    </div>
   </div>
 
-  <nav class="navbar">
+<nav class="navbar">
     <div class="navbar-inner">
       <a href="#/" class="nav-brand">
         <span class="nav-mark" id="navMark">
@@ -345,6 +484,11 @@
   <div class="main-view" id="mainView">
     <div class="wrap">
       <!-- MÀN 2 · Select Character (thẻ vuốt dọc) -->
+                <div class="pc-switch" role="tablist" aria-label="Chọn khung xem">
+            <button type="button" role="tab" data-pcgo="hero" aria-selected="true">⭐ Nhân vật</button>
+            <button type="button" role="tab" data-pcgo="lib" aria-selected="false">📚 Thư viện</button>
+          </div>
+
       <section class="section" id="featured">
         <div class="hero-select">
           <div class="sel-top">
@@ -380,6 +524,32 @@
         </div>
       </section>
 
+
+      <!-- KHUNG 2 · Thư viện nhúng (cùng dữ liệu với thu-vien.html) -->
+      <section class="section" id="pcLib" aria-label="Thư viện nhân vật">
+        <div class="pc-libhead">
+          <h2>Toàn bộ thư viện</h2>
+          <span id="pcLibCount">141 nhân vật</span>
+        </div>
+        <div class="pc-libbody">
+          <div class="sk-sticky">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input id="pcSearch" class="field" type="text" aria-label="Tìm nhân vật" placeholder="Tìm theo tên, tag, mô tả...">
+            </div>
+            <div class="chips" id="pcChips">
+              <button class="chip active" data-f="all">Tất cả</button>
+              <button class="chip" data-f="genre:hiện đại">Hiện đại</button>
+              <button class="chip" data-f="genre:cổ trang">Cổ trang</button>
+              <button class="chip" data-f="genre:aob">AOB</button>
+              <button class="chip" data-f="genre:khác">Khác</button>
+              <button class="chip" data-f="req">💌 REQ</button>
+            </div>
+          </div>
+          <div class="grid" id="pcGrid"></div>
+          <a class="pc-more" href="thu-vien.html">Mở trang thư viện đầy đủ ↗</a>
+        </div>
+      </section>
 
     </div>
   </div>
@@ -1172,23 +1342,74 @@
     <a href="isekai-guide.html" class="tab-item"><span class="tab-ico">🌀</span><span>Cẩm nang</span></a>
     <a href="req.html" class="tab-item"><span class="tab-ico">💌</span><span>REQ</span></a>
   </nav>
-<style>
-  /* ═══ 10/12/2026 · tabbar dùng chung 5 trang ═══ */
-  body > nav.tabbar{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;
-    position:fixed!important;z-index:95;left:max(12px,calc(50% - 268px));right:max(12px,calc(50% - 268px));
-    bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;margin:0;
-    border:1px solid var(--line,rgba(120,140,170,.25));border-radius:28px;
-    background:var(--glass,rgba(255,255,255,.92));
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
-  body > nav.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    min-height:54px;border-radius:22px;text-decoration:none;color:var(--sub,#7C8DA0);font-size:11px;font-weight:800}
-  body > nav.tabbar .tab-item .tab-ico{font-size:22px;line-height:1}
-  body > nav.tabbar .tab-item.active{background:var(--sky-100,rgba(120,140,255,.16));color:var(--link,#4B7BD6)}
-  /* đĩa nhạc: nhấc lên trên tabbar để không đè mục REQ */
-  .bgm-dock{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;right:14px!important}
-  body.sky{--tab-h:calc(100px + env(safe-area-inset-bottom,0px))!important}
-  body.sky #featured,body.sky #library{padding-bottom:calc(var(--tab-h) + 8px)!important}
-  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-</style>
+
+
+<script>
+(function(){
+  'use strict';
+  var body = document.body;
+  function setView(v){
+    body.setAttribute('data-pcview', v);
+    document.querySelectorAll('.pc-switch button').forEach(function(b){
+      var on = b.getAttribute('data-pcgo') === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    try { history.replaceState(null, '', v === 'lib' ? '#thu-vien' : location.pathname); } catch(e) {}
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  document.querySelectorAll('.pc-switch button').forEach(function(b){
+    b.addEventListener('click', function(){ setView(b.getAttribute('data-pcgo')); });
+  });
+  setView(body.getAttribute('data-pcview') === 'lib' ? 'lib' : 'hero');
+
+  /* ── lưới thư viện dùng lại chars-data.js ── */
+  var grid = document.getElementById('pcGrid');
+  var data = (typeof chars !== 'undefined' && Array.isArray(chars)) ? chars : [];
+  if (!grid || !data.length) return;
+  var PIC = (typeof PIC_FIX !== 'undefined' && PIC_FIX) ? PIC_FIX : {};
+  function imgOf(it){
+    if (it.__img) return it.__img;
+    var i = it.__i, p = PIC[it.name] || ('pic' + i);
+    return 'chars/' + p + '.png';
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function chipsOf(tag){
+    return String(tag || '').split(/[,s]+/).filter(Boolean).slice(0,2)
+      .map(function(t){ t = t.replace(/^#/, ''); return '<span class="tag-pill">#' + esc(t) + '</span>'; }).join('');
+  }
+  var cur = 'all';
+  function paint(){
+    var q = (document.getElementById('pcSearch').value || '').trim().toLowerCase();
+    var out = data.filter(function(it){
+      var tag = (it.tag || '').toLowerCase();
+      if (cur === 'req' && tag.indexOf('#req') === -1) return false;
+      if (cur.indexOf('genre:') === 0 && tag.indexOf('#' + cur.slice(6)) === -1) return false;
+      if (!q) return true;
+      return (it.name || '').toLowerCase().indexOf(q) !== -1 || tag.indexOf(q) !== -1 || (it.summary || '').toLowerCase().indexOf(q) !== -1;
+    });
+    var c = document.getElementById('pcLibCount');
+    if (c) c.textContent = out.length + ' / ' + data.length + ' nhân vật';
+    grid.innerHTML = out.map(function(it){
+      return '<article class="card"><div class="card-top"><div class="avatar">' +
+        '<img class="avatar-img" src="' + imgOf(it) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' +
+        '</div><div class="meta"><h3>' + esc(it.name) + '</h3><span class="tag">' + chipsOf(it.tag) + '</span></div></div>' +
+        '<div class="sk-acts"><a class="sk-chat" href="' + (it.link || '#') + '" target="_blank" rel="noopener">💬 Chat</a>' +
+        '<a class="sk-more" href="thu-vien.html" aria-label="Mở thư viện">⋯</a></div></article>';
+    }).join('');
+  }
+  var s = document.getElementById('pcSearch');
+  if (s) s.addEventListener('input', paint);
+  document.querySelectorAll('#pcChips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#pcChips .chip').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active'); cur = b.getAttribute('data-f'); paint();
+    });
+  });
+  paint();
+})();
+</script>
+<script src="music-player-v4.js" defer></script>
+  <script src="chrome.js?v=palm1" defer></script>
 </body>
 </html>

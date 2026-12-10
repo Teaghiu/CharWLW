@@ -1,0 +1,272 @@
+/* ═══════════════════════════════════════════════════════════════
+   TeaGhiu · PALM CITY THEME  ·  10/12/2026
+   Bảng màu lấy từ mẫu: #4774AE · #9AC9CF · #EDA082
+   Dùng chung cho MỌI trang. Không phụ thuộc biến CSS của trang cũ.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --pc-blue:#4774AE; --pc-blue-2:#5B87BF; --pc-blue-3:#3A6297; --pc-blue-d:#2B4C77;
+  --pc-mint:#9AC9CF; --pc-mint-2:#BCE0E3; --pc-mint-d:#77B0B8;
+  --pc-peach:#EDA082; --pc-peach-2:#F4BFA8; --pc-peach-d:#D9825F;
+  --pc-night:#0E1B28; --pc-night-2:#142A3E; --pc-night-3:#1B3752;
+  --pc-paper:#F7FAFB; --pc-white:#FFFFFF;
+  --pc-ink:#12222F; --pc-ink-2:#3E5568; --pc-ink-3:#6B8296;
+  --pc-line:rgba(71,116,174,.22); --pc-line-soft:rgba(71,116,174,.12);
+  --pc-grad:linear-gradient(105deg,#4774AE 0%,#9AC9CF 58%,#EDA082 100%);
+  --pc-radius:20px; --pc-radius-lg:26px;
+  --pc-shadow:0 14px 38px rgba(18,45,72,.18); --pc-shadow-sm:0 6px 18px rgba(18,45,72,.12);
+  --pc-ease:cubic-bezier(.22,.8,.28,1);
+  --pc-top-bar:60px;
+}
+
+/* ── 3 SỌC NGANG: dải gradient mảnh, có mặt ở MỌI trang ───────── */
+body::after{
+  content:"";
+  position:fixed; left:0; right:0; bottom:0; height:6px; z-index:99999; pointer-events:none;
+  background:linear-gradient(90deg,#4774AE 0%,#4774AE 33.33%,#9AC9CF 33.33%,#9AC9CF 66.66%,#EDA082 66.66%,#EDA082 100%);
+  box-shadow:0 -1px 0 rgba(255,255,255,.35) inset;
+}
+/* khi ở ban đêm vẫn giữ đúng 3 sọc, sáng hơn 1 bậc cho thấy rõ trên nền tối */
+body.pc-night::after{filter:brightness(1.18) saturate(1.1)}
+
+/* ── NỀN & CHỮ CHUNG ────────────────────────────────────────── */
+body{
+  background:var(--pc-paper) !important; color:var(--pc-ink) !important;
+  font-family:'Nunito','Inter',system-ui,-apple-system,"Segoe UI",sans-serif !important;
+  padding-bottom:44px !important; /* chừa chỗ cho 3 sọc + an toàn */
+}
+body.pc-night{
+  background:radial-gradient(1200px 600px at 20% -10%,#1B3752 0%,rgba(27,55,82,0) 62%),#0E1B28 !important;
+  color:#EAF2F8 !important;
+}
+body.pc-night{--pc-ink:#EAF2F8;--pc-ink-2:#B7CBDA;--pc-ink-3:#8FA6B8;--pc-line:rgba(154,201,207,.28);--pc-line-soft:rgba(154,201,207,.14)}
+
+/* lớp phủ nền: ảnh biển Palm City rất mờ, chỉ để tạo không khí */
+.pc-skyline{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.pc-skyline::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(900px 420px at 8% 0%,rgba(71,116,174,.16),transparent 62%),
+    radial-gradient(800px 460px at 92% 6%,rgba(154,201,207,.22),transparent 60%),
+    radial-gradient(760px 420px at 50% 100%,rgba(237,160,130,.16),transparent 62%);
+}
+body.pc-night .pc-skyline::before{
+  background:
+    radial-gradient(900px 420px at 8% 0%,rgba(71,116,174,.30),transparent 62%),
+    radial-gradient(800px 460px at 92% 6%,rgba(154,201,207,.18),transparent 60%),
+    radial-gradient(760px 420px at 50% 100%,rgba(237,160,130,.16),transparent 62%);
+}
+
+/* ── THANH TRÊN CÙNG (port bar) — thay cho tabbar dưới ──────── */
+body:has(.pc-top):not(.sky){padding-top:0!important}   /* trang cũ: bỏ padding-top riêng, để thanh dính liền */
+.pc-top{
+  position:sticky;top:0;z-index:9600;
+  display:flex;align-items:center;gap:10px;
+  min-height:var(--pc-top-bar);padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;
+  background:color-mix(in srgb,var(--pc-paper) 88%,transparent);
+  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border-bottom:1px solid var(--pc-line);
+}
+body.pc-night .pc-top{background:rgba(14,27,40,.86)}
+.pc-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;min-width:0;flex:1}
+.pc-brand img{width:34px;height:34px;border-radius:10px;object-fit:cover;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.16);flex:0 0 auto}
+.pc-brand b{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-top .pc-icon-btn{
+  flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--pc-line);
+  border-radius:14px;background:var(--pc-white);color:var(--pc-blue);font:800 20px/1 inherit;cursor:pointer;
+  box-shadow:var(--pc-shadow-sm);transition:transform .16s var(--pc-ease),background .16s;
+}
+body.pc-night .pc-top .pc-icon-btn{background:rgba(255,255,255,.07);color:#CDE4EA;border-color:rgba(154,201,207,.3)}
+.pc-top .pc-icon-btn:active{transform:scale(.94)}
+.pc-top .pc-icon-btn.on{background:var(--pc-blue);color:#fff;border-color:transparent}
+
+/* menu trượt xuống: dùng lại ☰ nhưng làm thành panel sạch sẽ */
+.pc-menu{
+  position:fixed;z-index:9700;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + var(--pc-top-bar) + 2px);
+  max-height:min(70dvh,520px);overflow:auto;padding:10px;border-radius:18px;
+  background:var(--pc-white);border:1px solid var(--pc-line);box-shadow:0 24px 60px rgba(10,28,48,.28);
+  transform-origin:top right;transform:translateY(-6px) scale(.98);opacity:0;pointer-events:none;
+  transition:opacity .18s var(--pc-ease),transform .18s var(--pc-ease);
+}
+body.pc-night .pc-menu{background:#132638;border-color:rgba(154,201,207,.28)}
+.pc-menu.on{opacity:1;transform:none;pointer-events:auto}
+.pc-menu a,.pc-menu button{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:11px 12px;border:0;border-radius:12px;
+  background:transparent;color:var(--pc-ink);text-decoration:none;text-align:left;
+  font:800 14.5px/1.3 inherit;cursor:pointer;
+}
+.pc-menu a:active,.pc-menu button:active{background:rgba(71,116,174,.10)}
+.pc-menu .pc-on{background:rgba(71,116,174,.12);color:var(--pc-blue)}
+body.pc-night .pc-on{color:#9AC9CF}
+.pc-menu .pc-sep{height:1px;margin:6px 8px;background:var(--pc-line)}
+
+/* ── NÚT / CHIP / FORM dùng chung bảng màu mới ──────────────── */
+.chip{border:1px solid var(--pc-line)!important;background:var(--pc-white)!important;color:var(--pc-ink-2)!important;border-radius:999px!important;font-weight:800!important}
+.chip.active{background:var(--pc-blue)!important;border-color:var(--pc-blue)!important;color:#fff!important}
+body.pc-night .chip{background:rgba(255,255,255,.06)!important;color:#C7DCE6!important}
+body.pc-night .chip.active{background:var(--pc-mint)!important;border-color:var(--pc-mint)!important;color:#0C2230!important}
+.btn.primary,.hs-open.btn.primary{background:var(--pc-blue)!important;border-color:transparent!important;color:#fff!important;
+  box-shadow:0 10px 24px rgba(71,116,174,.32)!important}
+.btn.primary:active{transform:translateY(1px)}
+.field{border:1.5px solid var(--pc-line)!important;background:var(--pc-white)!important;color:var(--pc-ink)!important;border-radius:999px!important}
+.field:focus{border-color:var(--pc-blue)!important;box-shadow:0 0 0 4px rgba(71,116,174,.16)!important}
+body.pc-night .field{background:rgba(255,255,255,.07)!important;color:#EAF2F8!important}
+
+/* ── ẨN THANH TABBAR DƯỚI Ở MỌI TRANG ───────────────────────── */
+.tabbar,nav.tabbar,body>nav.tabbar{display:none!important}
+/* không còn tabbar → trả lại đúng phần cao đã bị trừ (84px) */
+body.sky,body.commands-page,body{--tab-h:0px!important;--strip-h:0px!important}
+
+/* ── ĐĨA NHẠC: nằm gọn trong lề phải, không đè nút hành động ─── */
+.bgm-hint{display:none!important}   /* bỏ bong bóng "Kéo mình đi chỗ khác" — đĩa tự hiểu được */
+.bgm-dock{right:14px!important;left:auto!important;bottom:auto!important;top:auto!important}
+.bgm-dock{bottom:calc(26px + env(safe-area-inset-bottom,0px))!important}
+body.pc-night .bgm-hint{background:rgba(10,22,34,.96)!important;border-color:rgba(154,201,207,.35)!important;color:#EAF2F8!important}
+@media (min-width:900px){.bgm-dock{bottom:calc(30px + env(safe-area-inset-bottom,0px))!important}}
+
+/* ── ẨN HÀNG "vuốt lên/xuống" + "Thư viện ⌄" ────────────────── */
+.sel-foot{display:none!important}
+
+/* ═══════════════════════════════════════════════════════════════
+   ĐỒNG BỘ CÁC TRANG CŨ SANG BẢNG MÀU PALM CITY
+   (commands / isekai / req / khu-rung vốn dùng tông tối tím & xanh lá)
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  /* biến của style.css / isekai / commands */
+  --accent:#4774AE; --accent-2:#9AC9CF; --accent-3:#EDA082;
+  --gradient:linear-gradient(105deg,#4774AE 0%,#9AC9CF 58%,#EDA082 100%);
+  --gold:#EDA082; --heart:#D9607A;
+  /* biến của req.html */
+  --lav-1:#BCE0E3; --lav-2:#DDEEF0; --lav-3:#F3FAFA;
+  --purple:#4774AE; --purple-d:#3A6297; --purple-l:#6F9BCB;
+  --ink:#12222F; --ink-2:#3E5568; --ink-3:#6B8296;
+  --line:#DCE8ED; --line-2:#EAF2F5;
+  --sh:0 18px 44px rgba(18,45,72,.14),0 2px 8px rgba(18,45,72,.06);
+  --sh-sm:0 6px 18px rgba(18,45,72,.10);
+}
+/* trang tối cũ → nền sáng Palm City, chữ đậm */
+body.commands-page,body:not(.sky){
+  --bg:#F7FAFB; --bg-2:#EDF4F7; --text:#12222F; --muted:#3E5568; --muted-2:#6B8296;
+  --line:rgba(71,116,174,.22); --line-strong:rgba(71,116,174,.34);
+  --panel:#FFFFFF; --panel-2:#F1F7F9; --panel-hover:#E9F2F5;
+  --shadow:0 14px 38px rgba(18,45,72,.14);
+  color:#12222F;
+}
+body.pc-night.commands-page,body.pc-night:not(.sky){
+  --bg:#0E1B28; --bg-2:#142A3E; --text:#EAF2F8; --muted:#B7CBDA; --muted-2:#8FA6B8;
+  --line:rgba(154,201,207,.26); --line-strong:rgba(154,201,207,.4);
+  --panel:#142A3E; --panel-2:#1B3752; --panel-hover:#22415F;
+  color:#EAF2F8;
+}
+/* ẩn thanh thương hiệu riêng của từng trang (đã có thanh trên dùng chung) */
+.navbar,.navbar-inner,header.pc-old,body>header:not(.pc-top){display:none!important}
+
+/* sticky phải né thanh trên (thanh trên cao 61px) */
+:root{--pc-top-h:calc(60px + env(safe-area-inset-top,0px))}
+html{scroll-padding-top:var(--pc-top-h)}
+body.sky .section-head{top:var(--pc-top-h)!important}
+body.sky .sk-sticky{top:calc(var(--pc-top-h) + 54px)!important}
+body.sky.sel-mini .sk-sticky{top:calc(var(--pc-top-h) + 54px)!important}
+#library{scroll-margin-top:var(--pc-top-h)!important}
+
+/* ô tìm kiếm: bỏ nút 🌙 trùng với nút ở thanh trên */
+.sk-moon{display:none!important}
+body.sky .field{padding-right:52px!important}
+
+/* lưới: chừa đáy cho đĩa nhạc, không che nút của thẻ cuối */
+body .grid:not(.list){padding-bottom:76px}
+
+/* đĩa nhạc gọn lại, nép sát mép, trong suốt nhẹ khi không phát */
+.bgm-dock{display:none!important}   /* thay bằng nút 🎵 trên thanh trên */
+.bgm-disc{width:46px!important;height:46px!important}
+
+/* ═══════════════════════════════════════════════════════════════
+   1 TRANG · 2 KHUNG — điện thoại dọc thì vuốt 2 khung, ngang thì 2 cột
+   (index.html giờ đã chứa cả lưới thư viện nên điều hướng chỉ còn 1 nơi)
+   ═══════════════════════════════════════════════════════════════ */
+@media (orientation:landscape){
+  /* bỏ lưới 42/58 của style.css cũ (index không còn #library) */
+  body.sky .main-view>.wrap{display:block!important;height:auto!important}
+  body.sky{height:auto!important;min-height:100dvh;overflow:visible!important}
+}
+
+/* ---------- thanh chuyển 2 khung ---------- */
+.pc-switch{
+  position:sticky;top:var(--pc-top-h);z-index:9400;
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+  margin:0 12px 10px;padding:4px;border-radius:16px;
+  background:rgba(255,255,255,.86);border:1px solid var(--pc-line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 8px 22px rgba(18,45,72,.08);
+}
+body.pc-night .pc-switch{background:rgba(20,42,62,.86);border-color:rgba(154,201,207,.26)}
+.pc-switch button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;
+  border:0;border-radius:12px;background:transparent;color:var(--pc-ink-2);
+  font:900 13.5px/1 inherit;cursor:pointer;transition:background .15s,color .15s;
+}
+.pc-switch button.on{background:var(--pc-blue);color:#fff;box-shadow:0 6px 16px rgba(71,116,174,.32)}
+body.pc-night .pc-switch button.on{background:var(--pc-mint);color:#0C2230;box-shadow:none}
+
+/* ---------- khung thư viện nhúng trong index ---------- */
+#pcLib{margin-top:2px}
+#pcLib .pc-libhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 16px 8px}
+#pcLib .pc-libhead h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin:0;color:var(--pc-ink)}
+#pcLib .pc-libhead a{font-size:12.5px;font-weight:800;color:var(--pc-blue);text-decoration:none;white-space:nowrap}
+#pcLib .pc-libhead span{font-size:12px;font-weight:800;color:var(--pc-ink-3)}
+#pcLib .wrap{max-width:560px;margin:0 auto;padding:0 14px}
+@media (min-width:900px){ #pcLib .wrap{max-width:1080px} }
+#pcLib .pc-more{display:flex;align-items:center;justify-content:center;min-height:48px;margin:16px 14px 0;
+  border-radius:14px;border:1px solid var(--pc-line);background:#fff;color:var(--pc-blue);
+  font:900 13.5px/1 inherit;text-decoration:none}
+body.pc-night #pcLib .pc-more{background:rgba(255,255,255,.06);border-color:rgba(154,201,207,.28);color:#9AC9CF}
+
+/* ---------- tối: lưới + chip ---------- */
+body.pc-night .card-top .meta h3{color:#EAF2F8}
+body.pc-night .sk-chat{background:var(--pc-mint)!important;color:#0C2230!important}
+body.pc-night .sel-back{opacity:.35}
+
+/* ═══════════════════════════════════════════════════════════════
+   MÀN HÌNH NGANG: hiện LUÔN 2 cột (Nhân vật | Thư viện) —
+   không cần bấm chuyển khung, đúng kiểu "bố cục tự chỉnh"
+   ═══════════════════════════════════════════════════════════════ */
+@media (orientation:landscape) and (min-height:340px){
+  body .pc-switch{display:none!important}
+  #mainView>.wrap{
+    display:grid!important;grid-template-columns:minmax(300px,44%) minmax(0,1fr)!important;
+    gap:0 14px!important;max-width:none!important;padding:0 12px!important;align-items:start!important;height:auto!important;
+  }
+  body[data-pcview] #featured{display:flex!important;grid-column:1;height:calc(100dvh - var(--pc-top-h) - 12px);overflow:hidden;
+    min-height:0!important;padding-bottom:8px!important}
+  body[data-pcview] #pcLib{display:block!important;grid-column:2;height:calc(100dvh - var(--pc-top-h) - 12px);
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:84px;
+    border-left:1px solid var(--pc-line-soft)}
+  body[data-pcview] #pcLib .pc-libhead{padding:0 4px 8px}
+  body[data-pcview] #pcLib .sk-sticky{top:0!important;margin:0!important;position:sticky;padding:6px 0 8px}
+  body[data-pcview] .grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  @media (min-width:1000px){ body[data-pcview] .grid:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))!important} }
+  body[data-pcview] #featured .sel-deck{min-height:0}
+  body[data-pcview] #featured .sel-info .hs-name{font-size:24px}
+  body[data-pcview] #featured .hs-open{min-height:46px;font-size:14px}
+}
+
+/* ngang & thấp: hero thu gọn tối đa để không tràn cột */
+@media (orientation:landscape) and (max-height:520px){
+  body[data-pcview].sky #featured{padding:4px 0!important}
+  body[data-pcview] .sel-top{padding-bottom:0}
+  body[data-pcview] .hs-label{font-size:14px!important}
+  body[data-pcview] .sel-rand{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;font-size:16px!important}
+  body[data-pcview] .sel-card{border-radius:18px}
+  body[data-pcview] .sel-card .hs-stage{flex:0 0 50%!important}
+  body[data-pcview] .sel-info{margin-top:-44px;padding:0 12px 10px;gap:5px}
+  body[data-pcview] .sel-info .hs-name{font-size:20px!important}
+  body[data-pcview] .sel-chips{display:none!important}
+  body[data-pcview] .hs-open{min-height:42px!important;font-size:13px!important}
+  body[data-pcview] .sel-deck{min-height:150px!important}
+}
+
+/* khu rừng giữ nguyên header riêng (có ☰ + chuyển Cánh đồng/Cuốn sách) */
+body > header:not(.pc-top){display:flex!important;position:sticky!important;top:0;z-index:9500}
+
+/* thương hiệu ở thanh trên luôn đúng màu chữ chính, không thừa hưởng màu trang con */
+.pc-brand b{color:var(--pc-ink)!important}
+body.pc-night .pc-brand b{color:#EAF2F8!important}

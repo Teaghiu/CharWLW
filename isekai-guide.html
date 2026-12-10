@@ -286,22 +286,9 @@ code{font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:12.5px;back
   .step{padding:16px 14px 16px 52px}.step::before{left:12px}
 }
 </style>
-<style>
-  /* ═══ 10/12/2026 · tabbar dùng chung 5 trang ═══ */
-  body > nav.tabbar{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;
-    position:fixed!important;z-index:95;left:max(12px,calc(50% - 268px));right:max(12px,calc(50% - 268px));
-    bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;margin:0;
-    border:1px solid var(--line,rgba(120,140,170,.25));border-radius:28px;
-    background:var(--glass,rgba(255,255,255,.92));
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
-  body > nav.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    min-height:54px;border-radius:22px;text-decoration:none;color:var(--sub,#7C8DA0);font-size:11px;font-weight:800}
-  body > nav.tabbar .tab-item .tab-ico{font-size:22px;line-height:1}
-  body > nav.tabbar .tab-item.active{background:var(--sky-100,rgba(120,140,255,.16));color:var(--link,#4B7BD6)}
-  /* đĩa nhạc: nhấc lên trên tabbar để không đè mục REQ */
-  .bgm-dock{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;right:14px!important}
-  
-</style></head>
+  <link rel="stylesheet" href="palm.css?v=palm1">
+
+</head>
 <body>
 
   <nav class="navbar">
@@ -663,5 +650,7 @@ HIDDEN_GM_TRUTH: EXCLUDED</pre>
   });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a48d6c8f2e6dddca',t:'MTc5MTcxNzA4Ng=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a48d6c8f2e6dddca',t:'MTc5MTcxNzA4Ng=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script src="music-player-v4.js" defer></script>
+  <script src="chrome.js?v=palm1" defer></script>
+</body>
 </html>
