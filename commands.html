@@ -115,12 +115,38 @@
     padding-top:9px;border-top:1px dashed var(--line);position:relative;z-index:1}
   body.commands-page .more{display:none !important}
 </style>
-  <link rel="stylesheet" href="palm.css?v=palm1">
+  <link rel="stylesheet" href="palm.css?v=palm2">
 <style>
 /* ⑤ cuộn: chỉ thanh trên + ô tìm/chip dính; thanh chuyển khung & tiêu đề trôi theo trang */
 .pc-switch{position:relative!important;top:auto!important;z-index:auto!important}
 body.sky .section-head{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
 body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
+/* ⑥ THANH LỌC DÍNH: nền ĐẶC + kéo mép lên phủ kín khe hở dưới top-bar
+      (trước đây nền trong suốt → chữ & thẻ chạy xuyên qua) */
+body.sky .sk-sticky{
+  background:#FFFFFF!important;
+  box-shadow:0 10px 20px -16px rgba(16,52,84,.75)!important;
+  border-bottom:1px solid rgba(31,120,180,.12)!important;
+}
+body.pc-night.sky .sk-sticky{
+  background:#0E1B28!important;
+  box-shadow:0 12px 20px -14px rgba(0,0,0,.9)!important;
+  border-bottom:1px solid rgba(154,201,207,.16)!important;
+}
+/* ⑦ thanh trên cùng: đặc hơn để chữ trong thẻ không "ma" qua */
+.pc-top{background:color-mix(in srgb,var(--pc-paper) 97%,transparent)!important}
+body.pc-night .pc-top{background:rgba(14,27,40,.97)!important}
+/* ⑦b ô tìm: viền + nền rõ, không để chip/thẻ lộ qua */
+body.sky .sk-sticky .field{background:#FFFFFF!important}
+body.pc-night.sky .sk-sticky .field{
+  background:rgba(255,255,255,.09)!important;
+  border-color:rgba(154,201,207,.34)!important;
+}
+/* ⑧ chip đang chọn phải nổi trên nền — dark dùng mint, light dùng xanh đậm */
+body.pc-night.sky .sk-sticky .chip{background:rgba(255,255,255,.10)!important;color:#C7DCE6!important;border-color:rgba(154,201,207,.30)!important}
+body.pc-night.sky .sk-sticky .chip.active{background:var(--pc-mint)!important;color:#0C2230!important;border-color:transparent!important}
+body.sky .sk-sticky .chip{background:#FFFFFF!important;color:#4A6076!important;border-color:rgba(31,120,180,.20)!important}
+body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!important;border-color:#1F78B4!important}
 </style>
 </head>
 <body class="commands-page">
@@ -1138,6 +1164,6 @@ body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
   </nav>
 
 <script src="music-player-v4.js" defer></script>
-  <script src="chrome.js?v=palm1" defer></script>
+  <script src="chrome.js?v=palm2" defer></script>
 </body>
 </html>

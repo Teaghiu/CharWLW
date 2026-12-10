@@ -342,14 +342,12 @@ body.pc-night #pcLib .chip{background:rgba(255,255,255,.08)!important;color:#C7D
 body.pc-night #pcLib .chip.active{background:var(--pc-mint)!important;color:#0C2230!important;border-color:transparent!important}
 body.pc-night #pcLib .sk-chat{background:var(--pc-mint)!important;color:#0C2230!important}
 body.pc-night #pcLib .sk-more{background:rgba(255,255,255,.06)!important;border-color:rgba(154,201,207,.32)!important;color:#9AC9CF!important}
-body.pc-night #pcLib .sk-sticky{background:transparent!important;box-shadow:none!important}
 
 /* ── DARK: chip lọc ở trang Thư viện (bản đầy đủ) ───────────── */
 body.pc-night.sky .chip{background:rgba(255,255,255,.08)!important;color:#C7DCE6!important;border-color:rgba(154,201,207,.26)!important}
 body.pc-night.sky .chip.active{background:var(--pc-mint)!important;color:#0C2230!important;border-color:transparent!important}
 body.pc-night.sky .field{background:rgba(255,255,255,.07)!important;color:#EAF2F8!important;border-color:rgba(154,201,207,.3)!important}
 body.pc-night.sky .field::placeholder{color:#8FA6B8!important}
-body.pc-night.sky .sk-sticky{background:transparent!important;box-shadow:none!important}
 body.pc-night.sky .section-head{background:transparent!important}
 /* trang Nhân vật: thẻ, chip, nút phụ ở dark */
 body.pc-night.sky .sel-rand{background:rgba(255,255,255,.08)!important;color:#CDE4EA!important;border-color:rgba(154,201,207,.3)!important}
