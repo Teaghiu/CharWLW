@@ -348,10 +348,10 @@ body.sky .sel-card{border-radius:24px;background:#fff;box-shadow:var(--pc-shadow
 body.pc-night .sel-card{background:#142A3E;border-color:rgba(154,201,207,.18)}
 
 /* ảnh: phủ 1 lớp blue của Palm City để ảnh nào cũng đồng bộ tông */
-body.sky .sel-card .hs-stage{flex:0 0 58%}
+body.sky .sel-card .hs-stage{flex:0 0 62%}
 /* khung thẻ phải vừa 1 màn hình, chừa chỗ cho đĩa nhạc 56px ở góc phải dưới */
 body.sky #featured{min-height:calc(100dvh - var(--pc-top-bar) - 58px)!important;
-  padding:8px 0 122px!important}   /* chừa chỗ cho đĩa nhạc 56px để không đè nút CTA */
+  padding:8px 0 24px!important}   /* đĩa nhạc đã ẩn → chỉ chừa mép cho 3 sọc */
 body.sky .sel-deck{min-height:300px}
 /* dải tối ở chân ảnh: bảo đảm tên + chip trắng luôn đọc được trên MỌI ảnh */
 body.sky .sel-card .hs-stage::after{
@@ -365,18 +365,24 @@ body.pc-night .sel-card .hs-stage::after{
 body.sky .hs-stage .hero-photo{filter:saturate(1.04) contrast(1.02)}
 
 /* khối chữ trên ảnh: chân ảnh có dải tối để chữ trắng luôn đạt WCAG */
-.sel-info{margin-top:-66px;padding:0 18px 16px;gap:8px}
+.sel-info{margin-top:-104px;padding:0 18px 16px;gap:7px}
 body.sky .sel-info .hs-name{
   font-family:'Playfair Display',serif;font-size:clamp(26px,8vw,34px);line-height:1.1;font-weight:700;
-  color:#fff;text-shadow:0 2px 18px rgba(9,26,44,.65);letter-spacing:-.01em}
+  color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 2px 18px rgba(9,26,44,.75),0 1px 3px rgba(0,0,0,.5);letter-spacing:-.01em}
+/* chip nhân vật: 1 hàng, không rơi xuống nền trắng */
+body.sky .sel-chips{flex-wrap:nowrap!important;overflow:hidden!important;max-height:30px!important;gap:6px!important}
+body.sky .sel-chips span{flex:0 0 auto!important;white-space:nowrap!important}
 body.pc-night .sel-info .hs-name{color:#F2FAFD}
 
 .sel-chips span{background:rgba(9,26,44,.46)!important;border:1px solid rgba(255,255,255,.5)!important;
   color:#fff!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:5px 12px;border-radius:999px;
   text-shadow:0 1px 4px rgba(0,0,0,.5)}
-.sel-slogan{font-family:'Playfair Display',serif;font-style:italic;font-size:14px;line-height:1.55;
-  color:var(--pc-ink-2);border-left:2px solid var(--pc-mint-d);padding-left:11px;margin-top:2px}
+.sel-slogan{font-family:'Playfair Display',serif;font-style:italic;font-size:13.5px;line-height:1.5;
+  color:rgba(255,255,255,.9);border-left:2px solid rgba(154,201,207,.85);padding-left:11px;margin:0;
+  text-shadow:0 1px 8px rgba(0,0,0,.55);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body.pc-night .sel-slogan{color:#B7CBDA;border-left-color:var(--pc-mint)}
 
 /* nút hành động chính: peach của Palm City */
