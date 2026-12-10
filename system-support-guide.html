@@ -148,6 +148,13 @@
   .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(12px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
+  <link rel="stylesheet" href="palm.css?v=palm1">
+<style>
+/* ⑤ cuộn: chỉ thanh trên + ô tìm/chip dính; thanh chuyển khung & tiêu đề trôi theo trang */
+.pc-switch{position:relative!important;top:auto!important;z-index:auto!important}
+body.sky .section-head{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
+body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
+</style>
 </head>
 <body>
 
@@ -420,5 +427,7 @@ Q1* … Q3* … Q8 (nếu C) …</div>
 </script>
 <script src="click-sound.js"></script>
 <script src="music-player-v4.js"></script>
+<script src="music-player-v4.js" defer></script>
+  <script src="chrome.js?v=palm1" defer></script>
 </body>
 </html>

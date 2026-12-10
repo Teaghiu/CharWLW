@@ -34,6 +34,9 @@
 
   function applyNight(on) {
     document.body.classList.toggle('pc-night', on);
+    /* dùng luôn hệ "night" có sẵn của style.css để mọi component cũ
+       (chip, field, sk-more, card…) đổi màu đồng bộ, không còn mảng trắng */
+    document.body.classList.toggle('night', on);
     try { localStorage.setItem('pc_night', on ? '1' : '0'); } catch (e) {}
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', on ? '#0E1B28' : '#4774AE');

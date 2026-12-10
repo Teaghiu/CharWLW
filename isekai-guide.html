@@ -287,7 +287,12 @@ code{font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:12.5px;back
 }
 </style>
   <link rel="stylesheet" href="palm.css?v=palm1">
-
+<style>
+/* ⑤ cuộn: chỉ thanh trên + ô tìm/chip dính; thanh chuyển khung & tiêu đề trôi theo trang */
+.pc-switch{position:relative!important;top:auto!important;z-index:auto!important}
+body.sky .section-head{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
+body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
+</style>
 </head>
 <body>
 

@@ -387,6 +387,45 @@ body.sky .hs-open.btn.primary,body.sky .btn.primary{
 body.pc-night .hs-open.btn.primary,body.pc-night .btn.primary{
   background:var(--pc-mint)!important;color:#0C2230!important;box-shadow:0 12px 28px rgba(154,201,207,.28),inset 0 -3px 0 var(--pc-mint-d)!important}
 
+/* ── THẺ THƯ VIỆN · ảnh bìa + dải thông tin ──────────────────── */
+body.sky .card,body .card{
+  border-radius:18px!important;background:var(--pc-card)!important;border:1px solid var(--pc-line-soft)!important;
+  box-shadow:0 8px 22px rgba(18,45,72,.08)!important;overflow:hidden;padding:0!important;
+}
+body.pc-night .card{background:var(--pc-card)!important;border-color:rgba(154,201,207,.2)!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
+.card-top{gap:0;padding:0;display:block}
+.card-top .avatar{width:100%;aspect-ratio:4/5;border-radius:0;margin:0;position:relative;
+  background-size:cover;background-position:center 22%!important;display:grid;place-items:center}
+.card-top .avatar::after{content:"";position:absolute;inset:auto 0 0 0;height:42%;
+  background:linear-gradient(to top,rgba(10,28,48,.62),transparent)}
+.card-top .avatar .avatar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card-top .meta{padding:12px 14px 0}
+.card-top .meta h3{font-size:15.5px;font-weight:900;line-height:1.25;margin:0;color:var(--pc-ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.pc-night .card-top .meta h3{color:#EAF2F8}
+.card-top .meta .tag{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;max-height:22px;overflow:hidden}
+.card-top .meta .tag .tag-pill,.card-top .meta .tag span{font-size:10.5px;padding:2px 8px;border-radius:999px;
+  background:rgba(71,116,174,.1);color:var(--pc-blue);border:1px solid rgba(71,116,174,.16);font-weight:800}
+body.pc-night .card-top .meta .tag .tag-pill,body.pc-night .card-top .meta .tag span{background:rgba(154,201,207,.14);color:#9AC9CF;border-color:rgba(154,201,207,.28)}
+.card .desc{display:none}
+.card .actions{display:none}
+.sk-acts{display:flex;gap:6px;padding:10px 14px 13px;margin:0}
+.sk-chat{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border-radius:11px;
+  background:var(--pc-blue);color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;border:0}
+.sk-chat:active{background:var(--pc-blue-3)}
+.sk-more{flex:0 0 38px;min-height:38px;border-radius:11px;border:1px solid var(--pc-line);background:transparent;
+  color:var(--pc-blue);font-size:17px;font-weight:900;cursor:pointer}
+body.pc-night .sk-chat{background:var(--pc-mint);color:#0C2230}
+body.pc-night .sk-more{border-color:rgba(154,201,207,.3);color:#9AC9CF}
+
+/* lưới 2 cột trên mọi bề rộng điện thoại, 3–4 cột khi rộng hơn */
+body .grid:not(.list){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+@media (min-width:640px){body .grid:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}}
+@media (min-width:960px){body .grid:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* thẻ cô đơn ở trang cuối: căn giữa cho khỏi lệch trái */
+body .grid:not(.list) > .card:only-child{grid-column:1/-1;max-width:260px;justify-self:center}
+body .grid.list{display:flex!important;flex-direction:column!important;gap:10px!important}
+
 /* ── chuyển khung: dọc thì 1 khung, ngang thì 2 cột cùng lúc ──── */
 body[data-pcview="lib"] #featured{display:none!important}
 body[data-pcview="hero"] #pcLib{display:none!important}
@@ -407,6 +446,11 @@ body[data-pcview="hero"] #pcLib{display:none!important}
   body[data-pcview] #featured .hs-counter{font-size:12px}
   body[data-pcview] #featured .sel-top{padding-bottom:2px}
 }
+
+/* ⑤ cuộn: chỉ thanh trên + ô tìm/chip dính; thanh chuyển khung & tiêu đề trôi theo trang */
+.pc-switch{position:relative!important;top:auto!important;z-index:auto!important}
+body.sky .section-head{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
+body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
 </style>
 </head>
 
@@ -1391,8 +1435,10 @@ body[data-pcview="hero"] #pcLib{display:none!important}
     var c = document.getElementById('pcLibCount');
     if (c) c.textContent = out.length + ' / ' + data.length + ' nhân vật';
     grid.innerHTML = out.map(function(it){
-      return '<article class="card"><div class="card-top"><div class="avatar">' +
+      var ini = (it.name || '?').trim().split(/s+/).map(function(w){ return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+      return '<article class="card"><div class="card-top"><div class="avatar" style="background:linear-gradient(135deg,#5B87BF,#2B4C77)">' +
         '<img class="avatar-img" src="' + imgOf(it) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' +
+        '<span class="pc-ini" aria-hidden="true">' + esc(ini) + '</span>' +
         '</div><div class="meta"><h3>' + esc(it.name) + '</h3><span class="tag">' + chipsOf(it.tag) + '</span></div></div>' +
         '<div class="sk-acts"><a class="sk-chat" href="' + (it.link || '#') + '" target="_blank" rel="noopener">💬 Chat</a>' +
         '<a class="sk-more" href="thu-vien.html" aria-label="Mở thư viện">⋯</a></div></article>';

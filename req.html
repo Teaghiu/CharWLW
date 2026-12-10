@@ -310,6 +310,11 @@ body{background:
 .btn.primary:active{background:var(--pc-blue-3)!important}
 h1,h2,h3,.title{color:var(--pc-ink)!important}
 .sakura{opacity:.5!important;filter:hue-rotate(150deg) saturate(.7)!important;display:none}
+
+/* ⑤ cuộn: chỉ thanh trên + ô tìm/chip dính; thanh chuyển khung & tiêu đề trôi theo trang */
+.pc-switch{position:relative!important;top:auto!important;z-index:auto!important}
+body.sky .section-head{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
+body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
 </style>
 </head>
 <body>

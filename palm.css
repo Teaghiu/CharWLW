@@ -9,6 +9,7 @@
   --pc-peach:#EDA082; --pc-peach-2:#F4BFA8; --pc-peach-d:#D9825F;
   --pc-night:#0E1B28; --pc-night-2:#142A3E; --pc-night-3:#1B3752;
   --pc-paper:#F7FAFB; --pc-white:#FFFFFF;
+  --pc-card:#FFFFFF; --pc-card-2:#F1F7F9; --pc-card-line:rgba(71,116,174,.12);
   --pc-ink:#12222F; --pc-ink-2:#3E5568; --pc-ink-3:#6B8296;
   --pc-line:rgba(71,116,174,.22); --pc-line-soft:rgba(71,116,174,.12);
   --pc-grad:linear-gradient(105deg,#4774AE 0%,#9AC9CF 58%,#EDA082 100%);
@@ -38,7 +39,8 @@ body.pc-night{
   background:radial-gradient(1200px 600px at 20% -10%,#1B3752 0%,rgba(27,55,82,0) 62%),#0E1B28 !important;
   color:#EAF2F8 !important;
 }
-body.pc-night{--pc-ink:#EAF2F8;--pc-ink-2:#B7CBDA;--pc-ink-3:#8FA6B8;--pc-line:rgba(154,201,207,.28);--pc-line-soft:rgba(154,201,207,.14)}
+body.pc-night{--pc-ink:#EAF2F8;--pc-ink-2:#B7CBDA;--pc-ink-3:#8FA6B8;--pc-line:rgba(154,201,207,.28);--pc-line-soft:rgba(154,201,207,.14);
+  --pc-card:#142A3E;--pc-card-2:#1B3752;--pc-card-line:rgba(154,201,207,.18);--pc-paper:#0E1B28;--pc-white:#142A3E}
 
 /* lớp phủ nền: ảnh biển Palm City rất mờ, chỉ để tạo không khí */
 .pc-skyline{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -100,14 +102,14 @@ body.pc-night .pc-on{color:#9AC9CF}
 .pc-menu .pc-sep{height:1px;margin:6px 8px;background:var(--pc-line)}
 
 /* ── NÚT / CHIP / FORM dùng chung bảng màu mới ──────────────── */
-.chip{border:1px solid var(--pc-line)!important;background:var(--pc-white)!important;color:var(--pc-ink-2)!important;border-radius:999px!important;font-weight:800!important}
+.chip{border:1px solid var(--pc-line)!important;background:var(--pc-card)!important;color:var(--pc-ink-2)!important;border-radius:999px!important;font-weight:800!important}
 .chip.active{background:var(--pc-blue)!important;border-color:var(--pc-blue)!important;color:#fff!important}
 body.pc-night .chip{background:rgba(255,255,255,.06)!important;color:#C7DCE6!important}
 body.pc-night .chip.active{background:var(--pc-mint)!important;border-color:var(--pc-mint)!important;color:#0C2230!important}
 .btn.primary,.hs-open.btn.primary{background:var(--pc-blue)!important;border-color:transparent!important;color:#fff!important;
   box-shadow:0 10px 24px rgba(71,116,174,.32)!important}
 .btn.primary:active{transform:translateY(1px)}
-.field{border:1.5px solid var(--pc-line)!important;background:var(--pc-white)!important;color:var(--pc-ink)!important;border-radius:999px!important}
+.field{border:1.5px solid var(--pc-line)!important;background:var(--pc-card)!important;color:var(--pc-ink)!important;border-radius:999px!important}
 .field:focus{border-color:var(--pc-blue)!important;box-shadow:0 0 0 4px rgba(71,116,174,.16)!important}
 body.pc-night .field{background:rgba(255,255,255,.07)!important;color:#EAF2F8!important}
 
@@ -163,9 +165,8 @@ body.pc-night.commands-page,body.pc-night:not(.sky){
 /* sticky phải né thanh trên (thanh trên cao 61px) */
 :root{--pc-top-h:calc(60px + env(safe-area-inset-top,0px))}
 html{scroll-padding-top:var(--pc-top-h)}
-body.sky .section-head{top:var(--pc-top-h)!important}
-body.sky .sk-sticky{top:calc(var(--pc-top-h) + 54px)!important}
-body.sky.sel-mini .sk-sticky{top:calc(var(--pc-top-h) + 54px)!important}
+/* (bỏ rule cộng 54px cũ: thanh tiêu đề không còn dính nên không cần bù) */
+body.sky.sel-mini .sk-sticky{top:var(--pc-top-h)!important}
 #library{scroll-margin-top:var(--pc-top-h)!important}
 
 /* ô tìm kiếm: bỏ nút 🌙 trùng với nút ở thanh trên */
@@ -270,3 +271,109 @@ body > header:not(.pc-top){display:flex!important;position:sticky!important;top:
 /* thương hiệu ở thanh trên luôn đúng màu chữ chính, không thừa hưởng màu trang con */
 .pc-brand b{color:var(--pc-ink)!important}
 body.pc-night .pc-brand b{color:#EAF2F8!important}
+
+/* ═══════════════════════════════════════════════════════════════
+   FIX 10/12/2026 (lỗi mới)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ① sticky bar (thanh trên + chuyển khung + ô tìm + chip) không được
+      đè lên nội dung khi cuộn → tăng z-index theo đúng thứ tự chồng */
+.pc-top{z-index:9600!important}
+.pc-switch{z-index:9500!important}
+body.sky .section-head{z-index:9400!important}
+body.sky .sk-sticky{z-index:9300!important}
+
+/* ② đĩa nhạc: ẩn cả NÚT LÁ và THANH NOW-PLAYING (trước chỉ ẩn .bgm-dock) */
+.bgm-dock,.bgm-bar,.bgm-scrim{display:none!important}
+
+/* ③ thẻ: tag 1 hàng, bỏ dấu chấm lạ, nút ⋯ căn giữa */
+body.sky .card .meta .tag,
+.card-top .meta .tag{
+  display:flex!important;flex-wrap:nowrap!important;gap:5px!important;
+  max-height:24px!important;overflow:hidden!important;margin-top:6px!important;
+  list-style:none!important;
+  /* tag thứ 3 bị cắt → làm mờ dần mép phải cho gọn mắt */
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 86%,rgba(0,0,0,.15) 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 86%,rgba(0,0,0,.15) 100%);
+}
+body.sky .card .meta .tag::before,
+body.sky .card .meta .tag::after,
+.card-top .meta .tag::before,
+.card-top .meta .tag::after{content:none!important;display:none!important}
+body.sky .card .meta .tag .t,
+.card-top .meta .tag .t,
+.card-top .meta .tag .tag-pill{
+  display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;
+  padding:3px 9px!important;border:0!important;border-radius:99px!important;
+  background:rgba(71,116,174,.10)!important;color:var(--pc-blue)!important;
+  font-size:11px!important;font-weight:800!important;line-height:1.5!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  max-width:11em!important;
+}
+body.pc-night .card .meta .tag .t,
+body.pc-night .card-top .meta .tag .tag-pill{
+  background:rgba(154,201,207,.14)!important;color:#9AC9CF!important;
+}
+/* nút ⋯: ép bằng cột Chat để 2 nút luôn thẳng hàng, icon căn giữa */
+.sk-acts{align-items:stretch!important}
+.sk-chat{flex:1 1 auto!important}
+.sk-more{
+  flex:0 0 44px!important;width:44px!important;height:auto!important;min-height:44px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;line-height:1!important;text-align:center!important;
+}
+/* thẻ cùng hàng cao bằng nhau, nút luôn bám đáy */
+body .grid:not(.list){align-items:stretch!important}
+body .grid:not(.list)>.card{height:100%!important}
+body .grid:not(.list)>.card>.sk-acts,body .grid:not(.list)>.card .sk-acts{margin-top:auto!important}
+
+
+
+/* ── DARK: khung thư viện nhúng (#pcLib) — đủ tương phản ─────── */
+body.pc-night #pcLib .pc-libhead h2{color:#F2FAFD!important}
+body.pc-night #pcLib .pc-libhead span{color:#8FA6B8!important}
+body.pc-night #pcLib .card{background:var(--pc-card)!important;border-color:var(--pc-card-line)!important}
+body.pc-night #pcLib .card .meta h3{color:#EAF2F8!important}
+body.pc-night #pcLib .card .tag .tag-pill{
+  background:rgba(154,201,207,.16)!important;color:#9AC9CF!important;border-color:transparent!important}
+body.pc-night #pcLib .field{background:rgba(255,255,255,.07)!important;color:#EAF2F8!important;border-color:rgba(154,201,207,.3)!important}
+body.pc-night #pcLib .field::placeholder{color:#8FA6B8!important}
+body.pc-night #pcLib .chip{background:rgba(255,255,255,.08)!important;color:#C7DCE6!important;border-color:rgba(154,201,207,.26)!important}
+body.pc-night #pcLib .chip.active{background:var(--pc-mint)!important;color:#0C2230!important;border-color:transparent!important}
+body.pc-night #pcLib .sk-chat{background:var(--pc-mint)!important;color:#0C2230!important}
+body.pc-night #pcLib .sk-more{background:rgba(255,255,255,.06)!important;border-color:rgba(154,201,207,.32)!important;color:#9AC9CF!important}
+body.pc-night #pcLib .sk-sticky{background:transparent!important;box-shadow:none!important}
+
+/* ── DARK: chip lọc ở trang Thư viện (bản đầy đủ) ───────────── */
+body.pc-night.sky .chip{background:rgba(255,255,255,.08)!important;color:#C7DCE6!important;border-color:rgba(154,201,207,.26)!important}
+body.pc-night.sky .chip.active{background:var(--pc-mint)!important;color:#0C2230!important;border-color:transparent!important}
+body.pc-night.sky .field{background:rgba(255,255,255,.07)!important;color:#EAF2F8!important;border-color:rgba(154,201,207,.3)!important}
+body.pc-night.sky .field::placeholder{color:#8FA6B8!important}
+body.pc-night.sky .sk-sticky{background:transparent!important;box-shadow:none!important}
+body.pc-night.sky .section-head{background:transparent!important}
+/* trang Nhân vật: thẻ, chip, nút phụ ở dark */
+body.pc-night.sky .sel-rand{background:rgba(255,255,255,.08)!important;color:#CDE4EA!important;border-color:rgba(154,201,207,.3)!important}
+body.pc-night.sky .sel-card{background:#142A3E!important}
+body.pc-night.sky .sk-more{background:rgba(255,255,255,.08)!important;color:#9AC9CF!important;border-color:rgba(154,201,207,.3)!important}
+body.pc-night.sky .sk-chat{background:var(--pc-mint)!important;color:#0C2230!important}
+body.pc-night .bgm-sheet{background:#12222F!important;color:#EAF2F8!important}
+
+/* chữ cái dự phòng khi ảnh lỗi/đang tải */
+.card-top .avatar .pc-ini{
+  position:relative;z-index:0;font-family:'Playfair Display',serif;font-weight:700;
+  font-size:clamp(28px,9vw,44px);color:rgba(255,255,255,.92);letter-spacing:.02em;
+  text-shadow:0 2px 14px rgba(9,26,44,.45);pointer-events:none;
+}
+.card-top .avatar .avatar-img{position:absolute;inset:0;z-index:1}
+
+/* ═══════════════════════════════════════════════════════════════
+   ⑥ QUAN TRỌNG: body.sky có overflow:hidden → biến BODY thành khung cuộn
+      Khi đó position:sticky tính theo body, KHÔNG theo viewport,
+      nên thanh tìm kiếm trôi khỏi màn hình. Ép body cuộn theo viewport.
+   ═══════════════════════════════════════════════════════════════ */
+html{overflow-x:clip!important;overflow-y:auto!important}
+/* body gốc có overflow-x:hidden → khiến overflow-y thành auto (body tự thành khung cuộn,
+   sticky không dính theo viewport). Dùng clip cho trục X để trục Y giữ được "visible". */
+body,body.sky{overflow-x:clip!important;overflow-y:visible!important;height:auto!important;min-height:100dvh!important}
+/* vẫn khoá cuộn khi mở sheet/menu */
+body.sky.sp-open,body.tg-forest-open,body.pc-lock{overflow:hidden!important;height:100dvh!important}

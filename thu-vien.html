@@ -321,10 +321,10 @@
 <style>
 /* ── THẺ THƯ VIỆN · ảnh bìa + dải thông tin ──────────────────── */
 body.sky .card,body .card{
-  border-radius:18px!important;background:#fff!important;border:1px solid var(--pc-line-soft)!important;
+  border-radius:18px!important;background:var(--pc-card)!important;border:1px solid var(--pc-line-soft)!important;
   box-shadow:0 8px 22px rgba(18,45,72,.08)!important;overflow:hidden;padding:0!important;
 }
-body.pc-night .card{background:#142A3E!important;border-color:rgba(154,201,207,.2)!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
+body.pc-night .card{background:var(--pc-card)!important;border-color:rgba(154,201,207,.2)!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
 .card-top{gap:0;padding:0;display:block}
 .card-top .avatar{width:100%;aspect-ratio:4/5;border-radius:0;margin:0;position:relative;
   background-size:cover;background-position:center 22%!important;display:grid;place-items:center}
@@ -357,6 +357,11 @@ body .grid:not(.list){display:grid!important;grid-template-columns:repeat(2,minm
 /* thẻ cô đơn ở trang cuối: căn giữa cho khỏi lệch trái */
 body .grid:not(.list) > .card:only-child{grid-column:1/-1;max-width:260px;justify-self:center}
 body .grid.list{display:flex!important;flex-direction:column!important;gap:10px!important}
+
+/* ⑤ cuộn: chỉ thanh trên + ô tìm/chip dính; thanh chuyển khung & tiêu đề trôi theo trang */
+.pc-switch{position:relative!important;top:auto!important;z-index:auto!important}
+body.sky .section-head{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
+body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
 </style>
 </head>
 
