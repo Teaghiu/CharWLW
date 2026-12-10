@@ -1268,5 +1268,30 @@
       });
     }
     </script>
+  <nav class="tabbar" aria-label="Điều hướng nhanh">
+    <a href="thu-vien.html" class="tab-item active"><span class="tab-ico">📚</span><span>Thư viện</span></a>
+    <a href="index.html" class="tab-item"><span class="tab-ico">⭐</span><span>Nhân vật</span></a>
+    <a href="commands.html" class="tab-item"><span class="tab-ico">📜</span><span>Lệnh</span></a>
+    <a href="isekai-guide.html" class="tab-item"><span class="tab-ico">🌀</span><span>Cẩm nang</span></a>
+    <a href="req.html" class="tab-item"><span class="tab-ico">💌</span><span>REQ</span></a>
+  </nav>
+<style>
+  /* ═══ 10/12/2026 · tabbar dùng chung 5 trang ═══ */
+  body > nav.tabbar{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;
+    position:fixed!important;z-index:95;left:max(12px,calc(50% - 268px));right:max(12px,calc(50% - 268px));
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;margin:0;
+    border:1px solid var(--line,rgba(120,140,170,.25));border-radius:28px;
+    background:var(--glass,rgba(255,255,255,.92));
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  body > nav.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:54px;border-radius:22px;text-decoration:none;color:var(--sub,#7C8DA0);font-size:11px;font-weight:800}
+  body > nav.tabbar .tab-item .tab-ico{font-size:22px;line-height:1}
+  body > nav.tabbar .tab-item.active{background:var(--sky-100,rgba(120,140,255,.16));color:var(--link,#4B7BD6)}
+  /* đĩa nhạc: nhấc lên trên tabbar để không đè mục REQ */
+  .bgm-dock{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;right:14px!important}
+  body.sky{--tab-h:calc(100px + env(safe-area-inset-bottom,0px))!important}
+  body.sky #featured,body.sky #library{padding-bottom:calc(var(--tab-h) + 8px)!important}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+</style>
 </body>
 </html>

@@ -267,6 +267,21 @@ body{background:radial-gradient(ellipse at 50% -15%,#416251 0,#172e29 56%,#0d201
 .profile-fact,.relation-card{box-shadow:none!important;border-color:#d9cfb7}.release-note{font-size:12px;line-height:1.7;color:#796c52;margin:0 0 18px}.portal-mode .bookwrap{padding-bottom:95px}.portal-mode .field-hint{bottom:80px}
 @keyframes canopy-light{to{filter:brightness(1.06) saturate(.95);transform:scale(1.025)}}
 @media(prefers-reduced-motion:reduce){.field:before{animation:none}}
+</style><style>
+  /* ═══ 10/12/2026 · tabbar dùng chung 5 trang ═══ */
+  body > nav.tabbar{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;
+    position:fixed!important;z-index:95;left:max(12px,calc(50% - 268px));right:max(12px,calc(50% - 268px));
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;margin:0;
+    border:1px solid var(--line,rgba(120,140,170,.25));border-radius:28px;
+    background:var(--glass,rgba(255,255,255,.92));
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  body > nav.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:54px;border-radius:22px;text-decoration:none;color:var(--sub,#7C8DA0);font-size:11px;font-weight:800}
+  body > nav.tabbar .tab-item .tab-ico{font-size:22px;line-height:1}
+  body > nav.tabbar .tab-item.active{background:var(--sky-100,rgba(120,140,255,.16));color:var(--link,#4B7BD6)}
+  /* đĩa nhạc: nhấc lên trên tabbar để không đè mục REQ */
+  .bgm-dock{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;right:14px!important}
+  
 </style></head><body>
 <header><div class="brand">TeaGhiu<small>MỘT GÓC RỪNG NHỎ</small></div><button class="menu-btn" id="menuBtn" aria-label="Mở menu" aria-expanded="false">☰</button><nav class="menu" id="menu" hidden><button id="menuField">🌾 Cánh đồng</button><button id="menuBook">📖 Cuốn sách khu rừng</button><button id="theme">☀️ / 🌙 Đổi sáng tối</button><button id="menuMusic">🎵 Hộp nhạc TeaGhiu</button><button id="menuLibrary">📚 Về thư viện</button></nav></header>
 <section class="field" id="field"><svg class="field-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
