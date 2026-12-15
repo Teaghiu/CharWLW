@@ -101,13 +101,14 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     d.getElementById('cmtText').value = 'Đồng ý nha!';
     d.getElementById('cmtSend').click();
     await sleep(200);
-    const subs = d.querySelectorAll('#cmtList .cmt-sub > li');
-    ok(subs.length === 1, 'trả lời → 1 phản hồi lồng trong cmt gốc');
-    ok(/Đồng ý/.test(subs[0].textContent), 'nội dung phản hồi đúng');
-    ok(d.getElementById('cmtList').querySelectorAll('li.cmt').length === 2, 'tổng 2 bình luận (gốc + phản hồi)');
+    const allLis = d.querySelectorAll('#cmtList > li');
+    ok(allLis.length === 2, 'trả lời → thêm 1 DÒNG MỚI (tổng 2 dòng, kiểu phẳng như MXH)');
+    const qchip = allLis[1].querySelector('.cmt-quote');
+    ok(qchip && /Trả lời/.test(qchip.textContent) && /Meo Meo/.test(qchip.textContent) && /tuyệt vời/.test(qchip.textContent), 'dòng phản hồi có nhãn ↩ Trả lời @Meo Meo + trích dẫn câu gốc');
+    ok(/Đồng ý/.test(allLis[1].textContent), 'nội dung phản hồi đúng');
 
     /* tim + xoá phản hồi của mình */
-    const repId = subs[0].id.replace('c-', '');
+    const repId = allLis[1].id.replace('c-', '');
     d.querySelector('#c-' + repId + ' [data-hrt]').click();
     await sleep(120);
     ok(/1/.test(d.querySelector('#c-' + repId + ' [data-hrt]').textContent), 'tim phản hồi → đếm 1');

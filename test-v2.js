@@ -41,7 +41,7 @@ function makeMock(opts) {
   return { mock, state };
 }
 
-function loadPage(file, url, mock) {
+function loadPage(file, url, mock, device) {
   let html = fs.readFileSync(DIR + file, 'utf-8');
   html = html.replace('<script src="chars-data.js">', '<script>' + charsData + '</script><script src="chars-data.js">');
   // jsdom không tải script ngoài → inline chrome.js (dựng thanh .pc-top) + notifs.js (nút 🔔)
@@ -58,7 +58,8 @@ function loadPage(file, url, mock) {
         from:function(t){return{
           select:function(){var ch={eq:function(){return ch;},in:function(){return ch;},order:function(){return ch;},limit:function(){var d=t==='char_notifs'?window.__state.notifs:window.__state.rows;return Promise.resolve({data:JSON.parse(JSON.stringify(d)),error:null});},maybeSingle:function(){return Promise.resolve({data:null,error:null});}};return ch;},
           insert:function(row){return{select:function(){window.__state.rows.push({id:'500',char_name:row.char_name,parent_id:row.parent_id==null?null:String(row.parent_id),author:row.author,device:row.device,body:row.body,hearts:0,created_at:new Date().toISOString()});window.__rpc.push({fn:'REST-insert',args:row});return Promise.resolve({data:[{id:'500'}],error:null});}};},
-          update:function(fields){return{eq:function(col,val){var r=window.__state.rows.find(function(x){return String(x.id)===String(val);});if(r)Object.assign(r,fields);window.__rpc.push({fn:'REST-update',args:fields});return Promise.resolve({data:null,error:null});}};}
+          update:function(fields){return{eq:function(col,val){var r=window.__state.rows.find(function(x){return String(x.id)===String(val);});if(r)Object.assign(r,fields);window.__rpc.push({fn:'REST-update',args:fields});return Promise.resolve({data:null,error:null});}};},
+          delete:function(){var conds={};var api={eq:function(col,val){conds[col]=val;return api;}};api.then=function(res,rej){window.__rpc.push({fn:'REST-delete',args:conds});window.__state.rows=window.__state.rows.filter(function(x){return !(String(x.id)===String(conds.id)&&(!conds.device||x.device===conds.device));});return Promise.resolve({data:null,error:null}).then(res,rej);};return api;},
         };},
         rpc:function(fn,args){window.__rpc.push({fn:fn,args:args});
           var fail=window.__state.fail.indexOf(fn)!==-1;
@@ -77,7 +78,8 @@ function loadPage(file, url, mock) {
     if (/Not implemented/.test(m)) { if (/navigation/i.test(m)) nav.push(m); return; }
     errors.push(m + (e.detail ? ' | ' + e.detail : ''));
   });
-  const dom = new JSDOM(html, { url: url || ('https://teaghiu.test/' + file), runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc });
+  const dom = new JSDOM(html, { url: url || ('https://teaghiu.test/' + file), runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+    beforeParse: device ? (win) => { try { win.localStorage.setItem('cmt_device', device); } catch (e) {} } : undefined });
   dom.window.onerror = msg => errors.push(String(msg));
   return { dom, errors, nav };
 }
@@ -106,7 +108,9 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     const rest = w.__rpc.filter(r => r.fn === 'REST-insert');
     ok(rest.length === 1 && String(rest[0].args.parent_id) === '5', 'RPC lỗi → chèn REST với đúng parent_id=5 (bình luận KHÔNG lệch thành gốc)');
     await sleep(700);
-    ok(d.querySelectorAll('#cmtList > li').length === 1 && d.querySelectorAll('.cmt-sub > li').length === 1, 'trả lời lồng đúng dưới bình luận gốc');
+    ok(d.querySelectorAll('#cmtList > li').length === 2, 'trả lời → 1 DÒNG MỚI ngay dưới cmt gốc (2 dòng, kiểu phẳng)');
+    const q1 = d.querySelectorAll('#cmtList > li')[1].querySelector('.cmt-quote');
+    ok(q1 && /Khách 7942/.test(q1.textContent) && /Hy Hy/.test(q1.textContent), 'nhãn ↩ Trả lời @Khách 7942 + trích dẫn câu gốc');
     ok(errors.length === 0, 'không lỗi runtime');
   }
 
@@ -126,9 +130,10 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     d.getElementById('cmtText').value = 'phản hồi tầng 2';
     d.getElementById('cmtSend').click();
     await sleep(1100);
-    ok(d.querySelectorAll('#cmtList > li').length === 1, 'vẫn 1 luồng duy nhất');
-    ok(d.querySelectorAll('.cmt-sub > li').length === 2, 'cả 2 phản hồi (tầng 1 + tầng 2) đều hiện dưới cmt gốc');
-    ok(/tầng 2/.test(d.querySelector('.cmt-sub').textContent), 'nội dung tầng 2 đúng');
+    const lis = d.querySelectorAll('#cmtList > li');
+    ok(lis.length === 3, '3 dòng: gốc + phản hồi tầng 1 + phản hồi tầng 2');
+    const q2 = lis[2].querySelector('.cmt-quote');
+    ok(q2 && /B/.test(q2.textContent) && /tầng 1/.test(q2.textContent), 'nhãn dòng 3 trỏ đúng tác giả B + trích câu tầng 1 (không trỏ nhầm A)');
     ok(errors.length === 0, 'không lỗi runtime');
   }
 
@@ -213,6 +218,31 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     ok(!!dom.window.document.getElementById('nfBell'), 'trang nhân vật có nút 🔔');
     ok(!!dom.window.document.getElementById('nfPanel'), 'có panel thông báo');
     ok(errors.length === 0, 'không lỗi runtime');
+  }
+
+  /* ─── 6) XOÁ — RPC lỗi → REST delete vẫn xoá khỏi đám mây, chỉ xoá được bình luận của mình ─── */
+  console.log('6) XOÁ — hết "xoá rồi lại hiện lại"');
+  {
+    const baseRows = [
+      { id: '5', char_name: 'Lạc An', parent_id: null, author: 'Tôi', device: 'myDev', body: 'cmt của máy này', hearts: 0, created_at: new Date().toISOString() },
+      { id: '6', char_name: 'Lạc An', parent_id: null, author: 'Người khác', device: 'otherDev', body: 'cmt của người khác', hearts: 0, created_at: new Date().toISOString() },
+    ];
+    const m = { state: { rows: baseRows, notifs: [], fail: ['cmt_del'] } };
+    const { dom, errors } = loadPage('character.html', 'https://teaghiu.test/character.html?i=2', m, 'myDev');
+    const w = dom.window, d = w.document;
+    await sleep(600);
+    ok(!!d.querySelector('#c-5 [data-del]'), 'bình luận CỦA MÁY có nút 🗑 Xoá');
+    ok(!d.querySelector('#c-6 [data-del]'), 'bình luận NGƯỜI KHÁC không có nút Xoá');
+    w.confirm = () => true;
+    d.querySelector('#c-5 [data-del]').click();
+    await sleep(500);
+    const del = w.__rpc.filter(r => r.fn === 'REST-delete');
+    ok(del.length === 1 && String(del[0].args.id) === '5' && del[0].args.device === 'myDev', 'RPC cmt_del lỗi → xoá qua REST kèm mã máy (id=5, device=myDev)');
+    await sleep(300);
+    ok(d.querySelectorAll('#cmtList > li').length === 1, 'sau refresh: chỉ còn bình luận người khác (không hồi sinh)');
+    ok(!d.getElementById('c-5'), 'dòng đã xoá biến mất khỏi danh sách');
+    ok(errors.length === 0, 'không lỗi runtime');
+    dom.window.close();
   }
 
   console.log('\nKẾT QUẢ: ' + pass + ' pass · ' + fail + ' fail');

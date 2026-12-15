@@ -95,6 +95,8 @@
   .cmt-sub .cmt{border-top:1px dashed var(--line);padding-top:10px}
   .cmt-sub .cmt-ava{flex-basis:30px;width:30px;height:30px;font-size:12px}
   .cmt.replying{background:var(--sky-50);border-radius:12px;box-shadow:inset 3px 0 0 var(--pv-acc)}
+  .cmt-quote{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--sky-50);border-left:2px solid var(--pv-acc);padding:3px 8px;border-radius:6px;margin:2px 0 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmt-quote b{color:var(--link)}
   .cmt-empty{text-align:center;color:var(--muted);font-size:13px;padding:16px 6px 6px}
   .cmt-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:var(--cloud);color:var(--ink);
     border:1px solid var(--line);border-radius:14px;padding:11px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(10,25,55,.25);transition:transform .3s;z-index:9800}
@@ -290,47 +292,37 @@
     }
     function mine(c){ return c.device===device; }
     function render(){
-      /* xếp "luồng": mỗi trả lời gắn vào TỔ TIÊU của nó (trả-lời-trả-lời vẫn hiện đúng dưới cmt gốc);
-         phản hồi có cha bị mất → tự thành bình luận gốc, không bao giờ biến mất */
+      /* ── kiểu "DÒNG MỎNG" (giống trang mạng xã hội): mỗi trả lời là 1 dòng riêng
+         nằm NGAY DƯỚI bình luận được trả lời, kèm nhãn ↩ Trả lời @tên + trích dẫn ── */
       var byId={};
       list.forEach(function(c){ byId[String(c.id)]=c; });
-      function topAncestor(c){
-        var cur=c, guard=0;
-        while(cur&&cur.parent_id&&byId[String(cur.parent_id)]&&guard++<10) cur=byId[String(cur.parent_id)];
-        return cur||c;
-      }
-      var roots=[], subs={};
+      var children={}, roots=[];
       list.forEach(function(c){
-        if(!c.parent_id||!byId[String(c.parent_id)]){ roots.push(c); return; }
-        var top=topAncestor(c);
-        if(String(top.id)===String(c.id)){ roots.push(c); return; }
-        (subs[String(top.id)]=subs[String(top.id)]||[]).push(c);
+        if(c.parent_id&&byId[String(c.parent_id)]){ (children[String(c.parent_id)]=children[String(c.parent_id)]||[]).push(c); }
+        else { roots.push(c); }   /* cmt gốc, hoặc cha đã bị xoá → thành dòng độc lập */
       });
       var byTime=function(a,b){ return new Date(a.created_at||0)-new Date(b.created_at||0); };
       roots.sort(byTime);
-      Object.keys(subs).forEach(function(k){ subs[k].sort(byTime); });
+      Object.keys(children).forEach(function(k){ children[k].sort(byTime); });
+      var flat=[];
+      function walk(pid){ (children[pid]||[]).forEach(function(c){ flat.push({c:c,p:byId[String(c.parent_id)]||null}); walk(String(c.id)); }); }
+      roots.forEach(function(r){ flat.push({c:r,p:null}); walk(String(r.id)); });
       $('#cmtN').textContent=list.length;
-      var ul=$('#cmtList');
-      var html=roots.map(function(c){
-        var ch=subs[String(c.id)]||[];
-        return liHTML(c)+
-          (ch.length?'<ul class="cmt-sub">'+ch.map(liHTML).join('')+'</ul>':'')+
-        '</li>';
-      }).join('');
-      ul.innerHTML=html;
+      $('#cmtList').innerHTML=flat.map(function(x){ return liHTML(x.c,x.p); }).join('');
       $('#cmtEmpty').hidden=list.length>0;
     }
-    function liHTML(c){
+    function liHTML(c,p){
       var isH=!!hearted[c.id];
-      var hN=(c.hearts||0)+(isH&&!c._hDone?1:0);
       var del=mine(c)?'<button type="button" class="del" data-del="'+c.id+'" title="Xoá bình luận của bạn">🗑 Xoá</button>':'';
       var rep='<button type="button" data-rep="'+c.id+'" data-who="'+esc(c.author)+'">↩ Trả lời</button>';
       var hrt='<button type="button" class="hrt'+(isH?' on':'')+'" data-hrt="'+c.id+'">'+(isH?'❤️':'🤍')+' <b>'+(c.hearts||0)+'</b></button>';
       var inic=esc((String(c.author||'?').trim()[0]||'?').toUpperCase());
+      var quote=p?'<div class="cmt-quote">↩ Trả lời <b>'+esc(p.author||'Khách')+'</b>'+(p.body?': “'+esc(p.body.length>60?p.body.slice(0,60)+'…':p.body)+'”':'')+'</div>':'';
       return '<li class="cmt" id="c-'+c.id+'"><span class="cmt-ava" style="background:linear-gradient(135deg,'+ACC+','+shade(ACC,-0.4)+')">'+inic+'</span>'+
         '<div class="cmt-main"><div class="cmt-head"><span class="cmt-author">'+esc(c.author||'Khách')+'</span>'+
         '<span class="cmt-ago">'+ago(new Date(c.created_at||Date.now()).getTime())+'</span>'+
         (mine(c)?'<span class="cmt-mine">của bạn</span>':'')+'</div>'+
+        quote+
         '<div class="cmt-body">'+esc(c.body)+'</div>'+
         '<div class="cmt-acts">'+rep+hrt+del+'</div></div></li>';
     }
@@ -360,10 +352,23 @@
         if(ta.scrollIntoView) ta.scrollIntoView({behavior:'smooth',block:'center'});
         return; }
       if(d){ var did=d.getAttribute('data-del'); if(!confirm('Xoá bình luận này?')) return;
-        list=list.filter(function(c){ return c.id!=did && c.parent_id!=did; });
-        if(cloudOK&&sb){ sb.rpc('cmt_del',{cid:parseInt(did,10),p_device:device}).catch(function(){}); }
+        list=list.filter(function(c){ return String(c.id)!==String(did) && String(c.parent_id)!==String(did); });
         var arr=localAll().filter(function(c){ return String(c.id)!==String(did)&&String(c.parent_id)!==String(did); }); localSave(arr);
-        render(); toast('🗑 Đã xoá'); return; }
+        delete pendingHearts[did]; savePending();
+        render(); toast('🗑 Đã xoá');
+        if(cloudOK&&sb){
+          var numId=parseInt(did,10);
+          var refresh=function(){ loadCloud().then(mergeLocal).then(render); };
+          sb.rpc('cmt_del',{cid:isNaN(numId)?null:numId,p_device:device})
+            .then(function(res){ if(res.error) throw res.error; refresh(); })
+            /* hàm cmt_del chưa có trong DB → xoá thẳng qua REST (đính kèm mã máy → chỉ xoá được bình luận của mình) */
+            .catch(function(){
+              return sb.from('char_comments').delete().eq('id',isNaN(numId)?-1:numId).eq('device',device)
+                .then(function(res2){ if(res2.error) throw res2.error; refresh(); })
+                .catch(function(){ /* lần này chưa xoá được trên cloud — bình luận vẫn đã biến mất phía máy này */ });
+            });
+        }
+        return; }
     });
     function find(id){ return list.find(function(c){ return String(c.id)===String(id); }); }
     $('#cmtReplyCancel').addEventListener('click',function(){ replyTo=null; delete ta.dataset.reply;
