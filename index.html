@@ -1462,8 +1462,8 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
   }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function chipsOf(tag){
-    return String(tag || '').split(/[,s]+/).filter(Boolean).slice(0,2)
-      .map(function(t){ t = t.replace(/^#/, ''); return '<span class="tag-pill">#' + esc(t) + '</span>'; }).join('');
+    var _ts = (String(tag || '').match(/#[^#]+/g) || []).slice(0, 2);
+    return _ts.map(function(t){ return '<span class="tag-pill">' + esc(t.replace(/_+/g, ' ').trim()) + '</span>'; }).join('');
   }
   var cur = 'all';
   function paint(){
@@ -1478,13 +1478,13 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     var c = document.getElementById('pcLibCount');
     if (c) c.textContent = out.length + ' / ' + data.length + ' nhân vật';
     grid.innerHTML = out.map(function(it){
-      var ini = (it.name || '?').trim().split(/s+/).map(function(w){ return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
-      return '<article class="card"><div class="card-top"><div class="avatar" style="background:linear-gradient(135deg,#5B87BF,#2B4C77)">' +
+      var ini = (it.name || '?').trim().split(/\s+/).map(function(w){ return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+      return '<article class="card" data-idx="' + it.__i + '"><div class="card-top"><div class="avatar" style="background:linear-gradient(135deg,#5B87BF,#2B4C77)">' +
         '<img class="avatar-img" src="' + imgOf(it) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' +
         '<span class="pc-ini" aria-hidden="true">' + esc(ini) + '</span>' +
         '</div><div class="meta"><h3>' + esc(it.name) + '</h3><span class="tag">' + chipsOf(it.tag) + '</span></div></div>' +
         '<div class="sk-acts"><a class="sk-chat" href="' + (it.link || '#') + '" target="_blank" rel="noopener">💬 Chat</a>' +
-        '<a class="sk-more" href="thu-vien.html" aria-label="Mở thư viện">⋯</a></div></article>';
+        '<button type="button" class="sk-more" aria-label="Chi tiết nhân vật">⋯</button></div></article>';
     }).join('');
   }
   var s = document.getElementById('pcSearch');
@@ -1496,6 +1496,17 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     });
   });
   paint();
+  /* ✅ FIX 15/12/2026: bấm thẻ nhân vật (hoặc nút ⋯) → mở KHUNG LỚN như bản gốc */
+  grid.addEventListener('click', function(e){
+    if (typeof csOpenAs !== 'function') return;
+    if (e.target.closest && e.target.closest('a')) return;   /* nút Chat → mở link AI Studio như cũ */
+    var card = e.target.closest ? e.target.closest('.card') : null;
+    if (!card || !grid.contains(card)) return;
+    var idx = parseInt(card.getAttribute('data-idx'), 10);
+    if (isNaN(idx)) return;
+    e.preventDefault();
+    csOpenAs(idx, false);
+  });
 })();
 </script>
 <script src="music-player-v4.js" defer></script>
