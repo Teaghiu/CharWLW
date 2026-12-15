@@ -1201,12 +1201,12 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     /* 11/10/2026 — bấm thẻ nhân vật = mở KHUNG LỚN (đã bỏ hiệu ứng nở thẻ cho hết lỗi "viền thừa" ở chế độ máy tính) */
     function attachOpenCard(el){
       el.addEventListener('click',e=>{
-        const mb=e.target.closest('[data-more]'); if(mb){ const c0=mb.closest('.card'); const i0=c0?parseInt(c0.dataset.idx,10):NaN; if(!isNaN(i0)) csOpenAs(i0,false); return; }
+        const mb=e.target.closest('[data-more]'); if(mb){ const c0=mb.closest('.card'); const i0=c0?parseInt(c0.dataset.idx,10):NaN; if(!isNaN(i0)) location.href='character.html?i='+i0; return; }
         if(e.target.closest('a, button, details, summary, [data-action]'))return;
         const card=e.target.closest('.card');
         if(!card||!el.contains(card))return;
         const i=parseInt(card.dataset.idx,10);
-        if(!isNaN(i)) csOpenAs(i,false);
+        if(!isNaN(i)) location.href='character.html?i='+i;
       });
     }
     attachOpenCard(grid);
@@ -1228,7 +1228,7 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     }
 
     /* 🎲 Char ngẫu nhiên (profile-hero) → mở khung lớn nhân vật ngẫu nhiên */
-    (function(){ const rh=$('#randomHeroBtn'); if(rh) rh.addEventListener('click',function(){ if(!chars.length) return; csOpenAs(Math.floor(Math.random()*chars.length), true); }); })();
+    (function(){ const rh=$('#randomHeroBtn'); if(rh) rh.addEventListener('click',function(){ if(!chars.length) return; location.href='character.html?i='+Math.floor(Math.random()*chars.length); }); })();
 
     showSkeleton(8);
     initStatsData();loadLocalPrefs();

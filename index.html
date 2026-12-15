@@ -1323,7 +1323,7 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
             if(hr2){ hr2.disabled = false; hr2.style.opacity = ''; }
             isSpinning = false;
             stagePhoto(target);
-            renderHero(); csOpenAs(heroIndex, true);
+            renderHero(); setTimeout(function(){ location.href='character.html?i='+heroIndex; }, 700);
           }, 1600);
         }
       }
@@ -1333,7 +1333,7 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     function openRandom(){ startRandomSpin(); }
     $('#heroRandomBtn').addEventListener('click',openRandom);
 
-    $('#heroStage').addEventListener('click',()=>{ if(!isSpinning) csOpenAs(heroIndex,false); });
+    $('#heroStage').addEventListener('click',()=>{ if(!isSpinning) location.href='character.html?i='+heroIndex; });
 
     window.__pageRefresh = function(){ if(csIsOpen){ const it=chars[heroIndex]; if(it) csFill(it, heroIndex); } };
     initStatsData();loadLocalPrefs();renderHero();
@@ -1505,7 +1505,7 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     var idx = parseInt(card.getAttribute('data-idx'), 10);
     if (isNaN(idx)) return;
     e.preventDefault();
-    csOpenAs(idx, false);
+    location.href = 'character.html?i=' + idx;
   });
 })();
 </script>

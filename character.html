@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nhân vật · TeaGhiu</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4774AE">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TeaGhiu">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="description" content="Trang nhân vật TeaGhiu — xem ảnh, mở character trên AI Studio, tim/copy/ghim và bình luận." />
+  <link rel="stylesheet" href="style.css?v=sky1">
+  <link rel="stylesheet" href="palm.css?v=palm2">
+  <style id="pv-style">
+  /* ═══ TRANG NHÂN VẬT RIÊNG · 15/12/2026 ═══ */
+  :root{ --pv-acc:#8b7bff; --pv-acc2:#5a4bbf; }
+  body.sky{ padding-bottom:40px }
+  .pv-wrap{max-width:660px;margin:0 auto;padding:calc(var(--pc-top-h, 58px) + 10px) 14px 60px}
+  .pv-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--cloud);color:var(--ink);font:800 13px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+  .pv-back:active{transform:scale(.96)}
+  .pv-photo{position:relative;border-radius:20px;overflow:hidden;background:#0d0b18;border:1px solid var(--pv-acc);
+    box-shadow:0 12px 34px rgba(10,25,55,.22);display:grid;place-items:center;min-height:200px;touch-action:pan-y}
+  .pv-slides{display:flex;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .pv-slides::-webkit-scrollbar{display:none}
+  .pv-slide{flex:0 0 100%;scroll-snap-align:center;position:relative;display:grid;place-items:center;min-height:200px;overflow:hidden}
+  .pv-slide-bg{position:absolute;inset:-14%;background-size:cover;background-position:center;filter:blur(20px) brightness(.5);transform:scale(1.15)}
+  .pv-slide img{position:relative;z-index:1;max-width:100%;max-height:58vh;object-fit:contain;display:block}
+  .pv-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;border:0;
+    background:rgba(10,25,48,.55);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;backdrop-filter:blur(6px);cursor:pointer}
+  .pv-nav.prev{left:10px}.pv-nav.next{right:10px}
+  .pv-dots{position:absolute;left:0;right:0;bottom:8px;z-index:3;display:flex;justify-content:center;gap:5px;pointer-events:none}
+  .pv-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:width .2s,background .2s}
+  .pv-dots i.on{background:#fff;width:16px}
+  .pv-mark{font-family:'Playfair Display',serif;font-weight:800;font-size:62px;color:rgba(255,255,255,.92);z-index:1}
+  .pv-name{font-family:'Playfair Display',serif;font-size:clamp(26px,7.4vw,34px);font-weight:700;color:var(--ink);margin:14px 0 8px;line-height:1.2}
+  .pv-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .pv-tags span{padding:4px 11px;border-radius:999px;background:var(--sky-100);border:1px solid var(--sky-200);color:var(--link);font-size:12.5px;font-weight:800}
+  .pv-quote{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;line-height:1.65;color:var(--ink);
+    border-left:3px solid var(--pv-acc);padding-left:12px;margin:0 0 16px;opacity:.95}
+  .pv-acts{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}
+  .pv-open{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:0;
+    background:linear-gradient(135deg,var(--pv-acc),var(--pv-acc2));color:#fff;font:900 15px/1 inherit;font-family:inherit;text-decoration:none;box-shadow:0 10px 24px rgba(20,40,90,.25);cursor:pointer}
+  .pv-open:active{transform:scale(.97)}
+  .pv-ico{flex:0 0 52px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--cloud);color:var(--ink);font-size:19px;cursor:pointer;position:relative}
+  .pv-ico.on{background:var(--sky-100);border-color:var(--sky-500)}
+  .pv-ico small{position:absolute;top:-6px;right:-6px;background:var(--pc-mint,#9AC9CF);color:#0C2230;border-radius:999px;font-size:10px;font-weight:900;padding:2px 6px;min-width:18px}
+  .pv-note{text-align:center;font-size:12px;color:var(--muted);margin:2px 0 18px}
+
+  /* ── BÌNH LUẬN ── */
+  .cmt-card{border-radius:20px;border:1px solid var(--line);background:var(--cloud);padding:14px;box-shadow:0 8px 22px rgba(18,45,72,.08)}
+  .cmt-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;color:var(--ink);margin:0 0 12px}
+  .cmt-title .n{background:var(--sky-100);color:var(--link);border-radius:999px;padding:3px 10px;font-size:12.5px}
+  .cmt-cloud{font-size:12px;font-weight:700;color:var(--muted);margin:-6px 0 10px}
+  .cmt-cloud.ok{color:#2e9e6b}
+  .cmt-offline{font-size:12.5px;font-weight:700;color:#b4630f;background:rgba(240,150,50,.14);border:1px dashed rgba(240,150,50,.5);border-radius:12px;padding:8px 10px;margin:0 0 10px}
+  .cmt-form label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 5px}
+  .cmt-name{width:100%;max-width:260px;min-height:40px;border:1.5px solid var(--line);border-radius:11px;background:var(--sky-50);color:var(--ink);
+    font:700 13.5px/1 inherit;font-family:inherit;padding:0 12px;margin:0 0 10px}
+  .cmt-name:focus{outline:none;border-color:var(--sky-500)}
+  .cmt-text{width:100%;box-sizing:border-box;min-height:78px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:var(--sky-50);color:var(--ink);
+    font:600 14px/1.5 inherit;font-family:inherit;padding:10px 12px;margin:0 0 8px}
+  .cmt-text:focus{outline:none;border-color:var(--sky-500)}
+  .cmt-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cmt-hint{font-size:11.5px;color:var(--muted)}
+  .cmt-send{border:0;border-radius:12px;min-height:44px;padding:0 22px;background:linear-gradient(135deg,var(--pv-acc),var(--pv-acc2));
+    color:#fff;font:900 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(20,40,90,.22)}
+  .cmt-send:disabled{opacity:.55}
+  .cmt-replybar{display:none;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--link);background:var(--sky-100);
+    border-radius:10px;padding:7px 10px;margin:0 0 8px}
+  .cmt-replybar.on{display:flex}
+  .cmt-replybar button{border:0;background:none;color:var(--muted);font-weight:900;cursor:pointer;font-size:13px}
+  .cmt-list{list-style:none;margin:14px 0 0;padding:0}
+  .cmt{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+  .cmt:first-child{border-top:0}
+  .cmt-ava{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;font-family:'Playfair Display',serif}
+  .cmt-main{flex:1;min-width:0}
+  .cmt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+  .cmt-author{font-weight:900;font-size:13.5px;color:var(--ink)}
+  .cmt-ago{font-size:11px;color:var(--muted);font-weight:700}
+  .cmt-mine{font-size:10px;font-weight:900;color:#2e9e6b;background:rgba(46,158,107,.14);border-radius:999px;padding:2px 7px}
+  .cmt-body{margin:4px 0 6px;font-size:14px;line-height:1.55;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+  .cmt-acts{display:flex;align-items:center;gap:14px}
+  .cmt-acts button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font:800 12.5px/1 inherit;font-family:inherit;cursor:pointer;padding:4px 0}
+  .cmt-acts button.hrt.on{color:#e0475f}
+  .cmt-acts button.del{color:#c25656}
+  .cmt-sub{list-style:none;margin:8px 0 0;padding:0 0 0 2px}
+  .cmt-sub .cmt{border-top:1px dashed var(--line);padding-top:10px}
+  .cmt-sub .cmt-ava{flex-basis:30px;width:30px;height:30px;font-size:12px}
+  .cmt-empty{text-align:center;color:var(--muted);font-size:13px;padding:16px 6px 6px}
+  .cmt-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:var(--cloud);color:var(--ink);
+    border:1px solid var(--line);border-radius:14px;padding:11px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(10,25,55,.25);transition:transform .3s;z-index:9800}
+  .cmt-toast.on{transform:translateX(-50%) translateY(0)}
+  .pv-err{text-align:center;color:var(--muted);padding:30px 10px;font-weight:700}
+  @media (min-width:900px){ .pv-slide img{max-height:66vh} }
+  </style>
+  <script>try{if(localStorage.getItem('pc_night')==='1')document.body?null:0}catch(e){}</script>
+</head>
+<body class="sky">
+<script>try{if(localStorage.getItem('pc_night')==='1')document.body.classList.add('pc-night','night')}catch(e){}</script>
+
+  <div class="pv-wrap">
+    <button type="button" class="pv-back" id="pvBack">← <span>Quay lại</span></button>
+
+    <div class="pv-photo" id="pvPhoto">
+      <div class="pv-slides" id="pvSlides"></div>
+      <span class="pv-mark" id="pvMark">?</span>
+      <button type="button" class="pv-nav prev" id="pvPrev" aria-label="Ảnh trước" hidden>‹</button>
+      <button type="button" class="pv-nav next" id="pvNext" aria-label="Ảnh sau" hidden>›</button>
+      <div class="pv-dots" id="pvDots" hidden></div>
+    </div>
+
+    <h1 class="pv-name" id="pvName">—</h1>
+    <div class="pv-tags" id="pvTags"></div>
+    <p class="pv-quote" id="pvQuote"></p>
+
+    <div class="pv-acts">
+      <a class="pv-open" id="pvOpen" href="#" target="_blank" rel="noopener">💬 Mở Character ↗</a>
+      <button type="button" class="pv-ico hrt" id="pvHeart" title="Tim nhân vật">🤍<small id="pvHeartN" hidden>0</small></button>
+      <button type="button" class="pv-ico" id="pvCopy" title="Copy link">📋</button>
+      <button type="button" class="pv-ico pin" id="pvPin" title="Ghim">📌</button>
+    </div>
+    <p class="pv-note">Bấm “Mở Character” để bắt đầu trò chuyện trên Google AI Studio · ghim 📌 để nhân vật lên đầu thư viện</p>
+
+    <section class="cmt-card" id="cmtCard" aria-label="Bình luận nhân vật">
+      <h2 class="cmt-title">💬 Bình luận <span class="n" id="cmtN">0</span></h2>
+      <p class="cmt-cloud" id="cmtCloud">Đang kết nối…</p>
+      <div class="cmt-offline" id="cmtOffline" hidden>📴 Chưa nối được đám mây — bình luận vẫn lưu trên máy này. Khi có mạng + đã tạo bảng (SQL trong repo), bình luận sẽ tự đồng bộ cho mọi người.</div>
+
+      <div class="cmt-form">
+        <label for="cmtName">Tên của bạn (tự đặt, lưu trên máy này)</label>
+        <input class="cmt-name" id="cmtName" maxlength="30" placeholder="Ví dụ: Meo Meo">
+        <label for="cmtText">Nội dung</label>
+        <textarea class="cmt-text" id="cmtText" maxlength="800" placeholder="Cảm nhận về nhân vật, lời ngỏ RP, anyone?…"></textarea>
+        <div class="cmt-replybar" id="cmtReplyBar"><span id="cmtReplyWho"></span><button type="button" id="cmtReplyCancel">✕ huỷ</button></div>
+        <div class="cmt-row">
+          <span class="cmt-hint" id="cmtHint">0/800</span>
+          <button type="button" class="cmt-send" id="cmtSend">Gửi bình luận</button>
+        </div>
+      </div>
+
+      <ul class="cmt-list" id="cmtList"></ul>
+      <div class="cmt-empty" id="cmtEmpty">Chưa có bình luận nào — là người đầu tiên nhé! ✨</div>
+    </section>
+  </div>
+
+  <div class="cmt-toast" id="toast"></div>
+
+  <script src="chars-data.js"></script>
+  <script src="click-sound.js"></script>
+  <script>
+  /* ═══════════════ TRANG NHÂN VẬT · TeaGhiu · 15/12/2026 ═══════════════
+     Thay cho khung nổi cũ: mở từng nhân vật như 1 trang riêng (giống ảnh mẫu),
+     có BÌNH LUẬN lưu Supabase — tim + trả lời + xoá cmt của mình.
+     Không tạo tài khoản: mỗi máy 1 "vé" (mã thiết bị + tên tự đặt) như trang REQ. */
+  (function(){
+    'use strict';
+    var $ = function(s){ return document.querySelector(s); };
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function parseTags(t){ return (String(t||'').match(/#[^#]+/g) || []).map(function(x){ return x.trim(); }).filter(Boolean); }
+    function avatarText(name){ var p=String(name||'').trim().split(/[\s·&]+/).filter(Boolean); if(!p.length) return '?';
+      var f=function(w){ return (w[0]||'').toUpperCase(); }; return p.length===1?f(p[0]):f(p[0])+f(p[p.length-1]); }
+    function shade(hex, pct){ var c=(hex||'#8b7bff').replace('#',''); if(c.length===3)c=c.split('').map(function(x){return x+x;}).join('');
+      var n=parseInt(c,16)||0x8b7bff, r=(n>>16)&255,g=(n>>8)&255,b=n&255,t=pct<0?0:255,p=Math.abs(pct);
+      r=Math.round((t-r)*p)+r;g=Math.round((t-g)*p)+g;b=Math.round((t-b)*p)+b;
+      return '#'+(0x1000000+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+    function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+    function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+    var toastT=null;
+    function toast(msg){ var el=$('#toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastT);
+      toastT=setTimeout(function(){ el.classList.remove('on'); },2200); }
+
+    /* ── nhận diện nhân vật từ URL ?i=xx (hoặc ?name=…) ── */
+    var q=new URLSearchParams(location.search);
+    var idx=parseInt(q.get('i'),10);
+    if(isNaN(idx)){ var nm=q.get('name'); if(nm){ for(var z=0;z<chars.length;z++){ if(chars[z].name===nm){ idx=z; break; } } } }
+    if(isNaN(idx)||idx<0||idx>=chars.length) idx=0;
+    var it=chars[idx];
+    if(!it){ document.body.innerHTML='<div class="pv-wrap"><p class="pv-err">Không tìm thấy nhân vật. <a href="index.html">Về trang chính</a></p></div>'; return; }
+    document.title=it.name+' · TeaGhiu';
+    var ACC=it.accent||'#8b7bff';
+    document.documentElement.style.setProperty('--pv-acc',ACC);
+    document.documentElement.style.setProperty('--pv-acc2',shade(ACC,-0.42));
+
+    $('#pvName').textContent=it.name;
+    $('#pvTags').innerHTML=parseTags(it.tag).map(function(t){ return '<span>'+esc(t)+'</span>'; }).join('');
+    $('#pvQuote').textContent='“'+(it.summary||'')+'”';
+    $('#pvOpen').href=it.link||'#';
+    $('#pvMark').textContent=avatarText(it.name);
+    var back=$('#pvBack');
+    back.addEventListener('click',function(){ if(history.length>1) history.back(); else location.href='index.html'; });
+
+    /* ── ẢNH: dò chars/picNNN.jpg → _2, _3… (giống khung nổi cũ) ── */
+    var CS_DIR='chars/';
+    var base=(typeof picBase==='function')?picBase(idx):('pic'+String(idx+1).padStart(3,'0'));
+    var exts=(typeof picExt==='function')?picExt(idx):['.jpg','.png'];
+    var slides=[];
+    function probe(name,ok,fail){ var a=new Image(); a.onload=function(){ ok(CS_DIR+name); };
+      a.onerror=function(){ var b=new Image(); b.onload=function(){ ok(name); }; b.onerror=fail; b.src=name; }; a.src=CS_DIR+name; }
+    function findOne(nm,yes,no){ var k=0; var step=function(){ if(k>=exts.length){ no(); return; } probe(nm+exts[k++],yes,step); }; step(); }
+    (function collect(k){
+      if(k>12||slides.length>12){ return renderSlides(); }
+      if(k===1){
+        findOne(base, function(src){ slides.push(src); collect(2); },
+          function(){ findOne(base+'_1', function(src){ slides.push(src); collect(2); }, renderSlides); });
+      } else {
+        var kk=k-1;
+        findOne(base+'_'+k, function(src){ slides.push(src); collect(k+1); }, renderSlides);
+      }
+    })(1);
+    var cur=0;
+    function renderSlides(){
+      var sl=$('#pvSlides'),dots=$('#pvDots'),pv=$('#pvPrev'),nx=$('#pvNext');
+      if(!slides.length){ $('#pvMark').style.display='grid'; return; }
+      $('#pvMark').style.display='none';
+      $('#pvPhoto').style.background='linear-gradient(155deg,'+ACC+', '+shade(ACC,-0.55)+')';
+      sl.innerHTML=slides.map(function(src,k){ return '<div class="pv-slide"><div class="pv-slide-bg" style="background-image:url(\''+src+'\')"></div><img src="'+src+'" alt="" decoding="async" loading="'+(k?'lazy':'eager')+'"></div>'; }).join('');
+      var many=slides.length>1; dots.hidden=!many; pv.hidden=!many; nx.hidden=!many;
+      dots.innerHTML=many?slides.map(function(_,k){ return '<i class="'+(k?'':'on')+'"></i>'; }).join(''):'';
+      sl.addEventListener('scroll',function(){ var kk=Math.round(sl.scrollLeft/sl.clientWidth); if(kk!==cur){ cur=kk; syncDots(); } },{passive:true});
+      pv.addEventListener('click',function(e){ e.stopPropagation(); go(cur-1); });
+      nx.addEventListener('click',function(e){ e.stopPropagation(); go(cur+1); });
+    }
+    function syncDots(){ var d=$('#pvDots'); [...d.children].forEach(function(el,i){ el.classList.toggle('on',i===cur); }); }
+    function go(k){ var sl=$('#pvSlides'); if(!slides.length) return; cur=Math.max(0,Math.min(k,slides.length-1)); sl.scrollTo({left:cur*sl.clientWidth,behavior:'smooth'}); syncDots(); }
+
+    /* ── TIM / COPY / GHIM nhân vật (đ dùng chung char_stats như trang chính) ── */
+    var WEEK_KEY=(function(){ var d=new Date(),day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); d.setHours(0,0,0,0);
+      var f=new Date(d.getFullYear(),0,1), days=Math.floor((d-f)/864e5), w=Math.ceil((days+f.getDay()+1)/7);
+      return d.getFullYear()+'-W'+String(w).padStart(2,'0'); })();
+    var likedSet=new Set((function(){ try{ return JSON.parse(lsGet('liked_'+WEEK_KEY,'[]')); }catch(e){ return []; } })());
+    var pinned=(function(){ try{ return JSON.parse(lsGet('pinnedChars','[]'))||[]; }catch(e){ return []; } })();
+    var sb=null, heartsN=0;
+    try{ if(window.supabase&&window.supabase.createClient) sb=window.supabase.createClient('https://xdgnufnlbdwtydfagxzi.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkZ251Zm5sYmR3dHlkZmFneHppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzNTA3OTAsImV4cCI6MjEwMDkyNjc5MH0.Jopm_TQwiaiPtPOTCTItV39HJ1TZCAIzOD-cFFmD0gU',{auth:{persistSession:false}}); }catch(e){ sb=null; }
+    function bumpStat(fld,d){ if(!sb) return Promise.resolve(false);
+      return sb.rpc('increment_stat',{wk:WEEK_KEY,cn:it.name,fld:fld,d:d}).then(function(r){ return !r.error; }).catch(function(){ return false; }); }
+    function syncHeartUI(){ var b=$('#pvHeart'); b.classList.toggle('on',likedSet.has(it.name));
+      b.childNodes[0].nodeValue=likedSet.has(it.name)?'❤️':'🤍';
+      var n=$('#pvHeartN'); n.hidden=heartsN<=0; n.textContent=heartsN; }
+    function syncPinUI(){ $('#pvPin').classList.toggle('on',pinned.includes(it.name)); }
+    if(sb){ sb.from('char_stats').select('hearts').eq('week_key',WEEK_KEY).eq('char_name',it.name).maybeSingle()
+      .then(function(r){ if(r&&r.data){ heartsN=r.data.hearts||0; syncHeartUI(); } }).catch(function(){}); }
+    $('#pvHeart').addEventListener('click',function(){ var was=likedSet.has(it.name),d=was?-1:1;
+      if(was) likedSet.delete(it.name); else likedSet.add(it.name);
+      heartsN=Math.max(0,heartsN+d); lsSet('liked_'+WEEK_KEY,JSON.stringify([...likedSet])); syncHeartUI();
+      bumpStat('hearts',d); toast(was?'🤍 Đã bỏ tim':'❤️ Đã tim '+it.name); });
+    $('#pvCopy').addEventListener('click',function(){ var self=this;
+      try{ navigator.clipboard.writeText(it.link).then(function(){ toast('✅ Đã copy link!'); bumpStat('copies',1); },
+        function(){ toast('❌ Không copy được',2500); }); }
+      catch(e){ toast('❌ Không copy được'); } });
+    $('#pvPin').addEventListener('click',function(){ var i=pinned.indexOf(it.name);
+      if(i!==-1){ pinned.splice(i,1); toast('📌 Đã bỏ ghim'); }
+      else { if(pinned.length>=3){ toast('⚠️ Tối đa 3 ghim!',2200); return; } pinned.push(it.name); toast('📌 Đã ghim '+it.name); }
+      lsSet('pinnedChars',JSON.stringify(pinned)); syncPinUI(); bumpStat('pins',i===-1?1:-1); });
+    syncHeartUI(); syncPinUI();
+
+    /* ═══════════ BÌNH LUẬN · Supabase + dự phòng lưu máy ═══════════ */
+    var CKEY='cmt_local_'+it.name;
+    var device=lsGet('cmt_device',''); if(!device){ device='D'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); lsSet('cmt_device',device); }
+    var nameInput=$('#cmtName');
+    nameInput.value=lsGet('cmt_name','')||('Khách '+Math.floor(1000+Math.random()*9000));
+    nameInput.addEventListener('input',function(){ lsSet('cmt_name',nameInput.value.trim()); });
+    var list=[], cloudOK=false, cloudTried=false, replyTo=null, hearted={};
+    try{ hearted=JSON.parse(lsGet('cmt_hearts','{}'))||{}; }catch(e){ hearted={}; }
+    function localAll(){ try{ return JSON.parse(lsGet(CKEY,'[]'))||[]; }catch(e){ return []; } }
+    function localSave(arr){ lsSet(CKEY,JSON.stringify(arr)); }
+    function ago(ts){ var s=(Date.now()-ts)/1000;
+      if(s<60) return 'vừa xong'; if(s<3600) return Math.floor(s/60)+' phút trước';
+      if(s<86400) return Math.floor(s/3600)+' giờ trước'; if(s<7*86400) return Math.floor(s/86400)+' ngày trước';
+      var d=new Date(ts); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(); }
+    function setCloud(ok,msg){ var el=$('#cmtCloud'); el.hidden=false; el.className='cmt-cloud'+(ok?' ok':''); el.textContent=msg;
+      $('#cmtOffline').hidden=ok; }
+    function loadCloud(){
+      if(!sb){ setCloud(false,'📴 Chế độ máy này (chưa nối được Supabase)'); return Promise.resolve(); }
+      return sb.from('char_comments').select('*').eq('char_name',it.name).order('created_at',{ascending:true}).limit(300)
+        .then(function(r){ if(r.error) throw r.error; cloudOK=true; cloudTried=true; list=r.data||[]; setCloud(true,'☁️ Đã nối đám mây — bình luận của mọi người cùng thấy'); render(); })
+        .catch(function(){ cloudOK=false; cloudTried=true; setCloud(false,'📴 Chế độ máy này (bảng bình luận chưa tạo hoặc mất mạng)'); render(); });
+    }
+    function mine(c){ return c.device===device; }
+    function render(){
+      var roots=list.filter(function(c){ return !c.parent_id; });
+      var subs={};
+      list.forEach(function(c){ if(c.parent_id){ (subs[c.parent_id]=subs[c.parent_id]||[]).push(c); } });
+      $('#cmtN').textContent=list.length;
+      var ul=$('#cmtList');
+      var html=roots.map(function(c){
+        var ch=subs[c.id]||[];
+        return liHTML(c)+
+          (ch.length?'<ul class="cmt-sub">'+ch.map(liHTML).join('')+'</ul>':'')+
+        '</li>';
+      }).join('');
+      ul.innerHTML=html;
+      $('#cmtEmpty').hidden=list.length>0;
+    }
+    function liHTML(c){
+      var isH=!!hearted[c.id];
+      var hN=(c.hearts||0)+(isH&&!c._hDone?1:0);
+      var del=mine(c)?'<button type="button" class="del" data-del="'+c.id+'" title="Xoá bình luận của bạn">🗑 Xoá</button>':'';
+      var rep='<button type="button" data-rep="'+c.id+'" data-who="'+esc(c.author)+'">↩ Trả lời</button>';
+      var hrt='<button type="button" class="hrt'+(isH?' on':'')+'" data-hrt="'+c.id+'">'+(isH?'❤️':'🤍')+' <b>'+(c.hearts||0)+'</b></button>';
+      var inic=esc((String(c.author||'?').trim()[0]||'?').toUpperCase());
+      return '<li class="cmt" id="c-'+c.id+'"><span class="cmt-ava" style="background:linear-gradient(135deg,'+ACC+','+shade(ACC,-0.4)+')">'+inic+'</span>'+
+        '<div class="cmt-main"><div class="cmt-head"><span class="cmt-author">'+esc(c.author||'Khách')+'</span>'+
+        '<span class="cmt-ago">'+ago(new Date(c.created_at||Date.now()).getTime())+'</span>'+
+        (mine(c)?'<span class="cmt-mine">của bạn</span>':'')+'</div>'+
+        '<div class="cmt-body">'+esc(c.body)+'</div>'+
+        '<div class="cmt-acts">'+rep+hrt+del+'</div></div></li>';
+    }
+    $('#cmtList').addEventListener('click',function(e){
+      var h=e.target.closest('[data-hrt]'), r=e.target.closest('[data-rep]'), d=e.target.closest('[data-del]');
+      if(h){ var id=h.getAttribute('data-hrt'); var c=find(id); if(!c) return;
+        var on=!hearted[id]; hearted[id]=on?1:0; if(!on) delete hearted[id];
+        lsSet('cmt_hearts',JSON.stringify(hearted));
+        if(cloudOK&&sb) sb.rpc('cmt_heart',{cid:id,d:on?1:-1}).catch(function(){});
+        c.hearts=Math.max(0,(c.hearts||0)+(on?1:-1)); if(c._local){ var arr=localAll(); var lc=arr.find(function(x){ return x.id===id; }); if(lc){ lc.hearts=c.hearts; localSave(arr); } }
+        render(); return; }
+      if(r){ replyTo=r.getAttribute('data-rep'); $('#cmtReplyWho').textContent='↩ Đang trả lời '+r.getAttribute('data-who');
+        $('#cmtReplyBar').classList.add('on'); $('#cmtText').focus();
+        if($('#cmtText').scrollIntoView) $('#cmtText').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+      if(d){ var did=d.getAttribute('data-del'); if(!confirm('Xoá bình luận này?')) return;
+        list=list.filter(function(c){ return c.id!=did && c.parent_id!=did; });
+        if(cloudOK&&sb){ sb.rpc('cmt_del',{cid:parseInt(did,10),p_device:device}).catch(function(){}); }
+        var arr=localAll().filter(function(c){ return String(c.id)!==String(did)&&String(c.parent_id)!==String(did); }); localSave(arr);
+        render(); toast('🗑 Đã xoá'); return; }
+    });
+    function find(id){ return list.find(function(c){ return String(c.id)===String(id); }); }
+    $('#cmtReplyCancel').addEventListener('click',function(){ replyTo=null; $('#cmtReplyBar').classList.remove('on'); });
+    var ta=$('#cmtText');
+    ta.addEventListener('input',function(){ $('#cmtHint').textContent=ta.value.length+'/800'; });
+    function send(){
+      var body=ta.value.trim(); if(!body){ ta.focus(); return; }
+      var who=nameInput.value.trim()||('Khách '+Math.floor(1000+Math.random()*9000)); lsSet('cmt_name',who);
+      var sendBtn=$('#cmtSend'); sendBtn.disabled=true;
+      function done(c){ ta.value=''; $('#cmtHint').textContent='0/800'; replyTo=null; $('#cmtReplyBar').classList.remove('on');
+        sendBtn.disabled=false; render(); toast('✅ Đã gửi bình luận');
+        if(cloudOK) setTimeout(loadCloud,900); }
+      if(cloudOK&&sb){
+        sb.rpc('cmt_add',{p_char:it.name,p_body:body,p_author:who,p_device:device,p_parent:replyTo?parseInt(replyTo,10):null})
+          .then(function(res){ if(res.error) throw res.error; done(); })
+          .catch(function(){ var c={id:'L'+Date.now(),char_name:it.name,parent_id:replyTo||null,author:who,device:device,body:body,hearts:0,created_at:new Date().toISOString(),_local:true};
+            var arr=localAll(); arr.push(c); localSave(arr); list.push(c); done(); setCloud(false,'📴 Mất mạng lúc gửi — đã lưu trên máy này'); });
+      } else {
+        var c={id:'L'+Date.now(),char_name:it.name,parent_id:replyTo||null,author:who,device:device,body:body,hearts:0,created_at:new Date().toISOString(),_local:true};
+        var arr=localAll(); arr.push(c); localSave(arr); list.push(c); done();
+      }
+    }
+    $('#cmtSend').addEventListener('click',send);
+    ta.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') send(); });
+    /* hợp nhất: đám mây + những cmt máy này gửi lúc offline */
+    function mergeLocal(){ var arr=localAll(); arr.forEach(function(c){ if(!list.find(function(x){ return String(x.id)===String(c.id); })) list.push(c); }); }
+    loadCloud().then(function(){ mergeLocal(); render();
+      if(cloudOK){ setInterval(function(){ loadCloud().then(mergeLocal).then(render); }, 25000); }
+    });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden&&cloudOK) loadCloud().then(mergeLocal).then(render); });
+  })();
+  </script>
+  <script src="music-player-v4.js" defer></script>
+  <script src="chrome.js?v=palm2" defer></script>
+</body>
+</html>
