@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quản trị bình luận · TeaGhiu</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4774AE">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css?v=sky1">
+  <link rel="stylesheet" href="palm.css?v=palm2">
+  <style id="adm-style">
+  /* ═══ QUẢN TRỊ BÌNH LUẬN · chỉ chủ thư viện dùng ═══ */
+  body.sky{ padding-bottom:40px }
+  .adm-wrap{max-width:760px;margin:0 auto;padding:calc(var(--pc-top-h,58px) + 10px) 12px 60px}
+  .adm-title{font-family:'Playfair Display',serif;font-size:clamp(24px,6.6vw,32px);font-weight:700;color:var(--ink);margin:6px 0 4px}
+  .adm-sub{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 14px}
+  .adm-card{border-radius:20px;border:1px solid var(--line);background:var(--cloud);padding:16px;box-shadow:0 8px 22px rgba(18,45,72,.08)}
+  .adm-lock .k{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+  .adm-pass{width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid var(--line);border-radius:13px;background:var(--sky-50);
+    color:var(--ink);font:800 15px/1 inherit;font-family:inherit;padding:0 14px;margin:0 0 10px;letter-spacing:.06em}
+  .adm-pass:focus{outline:none;border-color:var(--sky-500)}
+  .adm-go{width:100%;min-height:48px;border:0;border-radius:13px;background:linear-gradient(135deg,#8b7bff,#5a4bbf);color:#fff;
+    font:900 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 22px rgba(20,40,90,.22)}
+  .adm-go:disabled{opacity:.55}
+  .adm-err{display:none;margin:10px 0 0;font-size:13px;font-weight:800;color:#c25656;background:rgba(224,71,95,.12);
+    border:1px dashed rgba(224,71,95,.45);border-radius:12px;padding:9px 12px}
+  .adm-err.on{display:block}
+  .adm-hint{font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+
+  .adm-stats{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .adm-stat{flex:1 1 90px;border-radius:14px;border:1px solid var(--line);background:var(--cloud);padding:10px 12px}
+  .adm-stat b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .adm-stat span{font-size:11px;font-weight:800;color:var(--muted)}
+  .adm-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .adm-search{flex:1 1 200px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--sky-50);color:var(--ink);
+    font:700 13.5px/1 inherit;font-family:inherit;padding:0 12px}
+  .adm-search:focus{outline:none;border-color:var(--sky-500)}
+  .adm-char{flex:0 0 170px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--sky-50);color:var(--ink);
+    font:800 13px/1 inherit;font-family:inherit;padding:0 8px}
+  .adm-mini{flex:0 0 auto;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--cloud);color:var(--link);
+    font:900 13px/1 inherit;font-family:inherit;padding:0 14px;cursor:pointer}
+  .adm-mini.on{background:var(--sky-800);color:#fff;border-color:var(--sky-800)}
+  .adm-cloud{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 10px}
+  .adm-cloud.ok{color:#2e9e6b}
+
+  .adm-list{list-style:none;margin:0;padding:0}
+  .adm-item{display:flex;gap:10px;padding:12px 4px;border-top:1px solid var(--line);align-items:flex-start}
+  .adm-item:first-child{border-top:0}
+  .adm-ava{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 14px 'Playfair Display',serif}
+  .adm-main{flex:1;min-width:0}
+  .adm-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+  .adm-author{font-weight:900;font-size:13.5px;color:var(--ink)}
+  .adm-time{font-size:11px;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+  .adm-quote{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--sky-50);border-left:2px solid var(--pc-blue,#5B87BF);
+    padding:3px 8px;border-radius:6px;margin:3px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .adm-body{font-size:14px;line-height:1.55;color:var(--ink);margin:3px 0 6px;white-space:pre-wrap;word-break:break-word}
+  .adm-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .adm-pill{font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--sky-100);color:var(--link);text-decoration:none}
+  .adm-pill.heart{background:rgba(224,71,95,.12);color:#c25656}
+  .adm-pill.dev{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:700}
+  .adm-pill.go{background:var(--pc-mint,#9AC9CF);color:#0C2230}
+  .adm-del{border:1px solid rgba(224,71,95,.4);background:rgba(224,71,95,.08);color:#c25656;border-radius:10px;
+    font:800 12px/1 inherit;font-family:inherit;padding:8px 12px;cursor:pointer}
+  .adm-empty{text-align:center;color:var(--muted);font-weight:700;padding:26px 10px}
+  .adm-out{position:fixed;right:12px;bottom:14px;z-index:60;min-height:40px;border:1px solid var(--line);border-radius:999px;
+    background:var(--cloud);color:var(--muted);font:800 12px/1 inherit;font-family:inherit;padding:0 16px;cursor:pointer}
+  </style>
+</head>
+<body class="sky">
+
+  <div class="adm-wrap">
+    <h1 class="adm-title">🛡️ Quản trị bình luận</h1>
+    <p class="adm-sub">Xem bình luận MỚI NHẤT của mọi người + ở char nào · xoá bình luận vi phạm · kiểu mục REQ</p>
+
+    <!-- CỔNG MẬT KHẨU -->
+    <div class="adm-card adm-lock" id="admGate">
+      <label class="k" for="admPass">MẬT KHẨU QUẢN TRỊ</label>
+      <input class="adm-pass" id="admPass" type="password" placeholder="Nhập mật khẩu… (theo phiên — đóng tab là hết)" autocomplete="off">
+      <button class="adm-go" id="admGo">Mở bảng điều khiển</button>
+      <div class="adm-err" id="admErr"></div>
+      <p class="adm-hint">Mật khẩu được kiểm tra ngay trong Supabase (không lưu trong file web). Sai 5 lần bị khoá 15 phút.
+      Nếu chưa từng đặt mật khẩu: chạy dòng SQL trong file <b>supabase-admin-cmt.sql</b> (mục ⚠️ ở đầu file).</p>
+    </div>
+
+    <!-- BẢNG ĐIỀU KHIỂN -->
+    <div id="admPanel" hidden>
+      <div class="adm-stats">
+        <div class="adm-stat"><b id="stTotal">–</b><span>tổng bình luận</span></div>
+        <div class="adm-stat"><b id="stToday">–</b><span>hôm nay</span></div>
+        <div class="adm-stat"><b id="stShown">–</b><span>đang xem</span></div>
+        <div class="adm-stat"><b id="stTop">–</b><span id="stTopChar">char sôi nổi nhất</span></div>
+      </div>
+      <div class="adm-bar">
+        <input class="adm-search" id="admSearch" placeholder="Tìm theo tên, nội dung, char…">
+        <select class="adm-char" id="admChar"><option value="">Tất cả char</option></select>
+        <button class="adm-mini on" id="admAuto" type="button">⏱ Tự tải 30s</button>
+        <button class="adm-mini" id="admRefresh" type="button">🔄 Làm mới</button>
+      </div>
+      <p class="adm-cloud" id="admCloud">Đang tải…</p>
+      <ul class="adm-list" id="admList"></ul>
+      <div class="adm-empty" id="admEmpty" hidden>Chưa có bình luận nào.</div>
+    </div>
+  </div>
+
+  <button class="adm-out" id="admOut" hidden>🚪 Thoát quản trị</button>
+  <div class="cmt-toast" id="toast" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:var(--cloud);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:11px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(10,25,55,.25);transition:transform .3s;z-index:9800"></div>
+
+  <script src="chars-data.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var $=function(s){ return document.querySelector(s); };
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    var toastT=null;
+    function toast(msg){ var el=$('#toast'); el.textContent=msg; el.style.transform='translateX(-50%) translateY(0)';
+      clearTimeout(toastT); toastT=setTimeout(function(){ el.style.transform='translateX(-50%) translateY(140%)'; },2400); }
+
+    var SB_URL='https://xdgnufnlbdwtydfagxzi.supabase.co';
+    var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkZ251Zm5sYmR3dHlkZmFneHppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzNTA3OTAsImV4cCI6MjEwMDkyNjc5MH0.Jopm_TQwiaiPtPOTCTItV39HJ1TZCAIzOD-cFFmD0gU';
+    var sb=null;
+    try{ if(window.supabase&&window.supabase.createClient) sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}}); }catch(e){ sb=null; }
+
+    var AKEY='charwlw_cmt_admin';                 /* vé theo phiên (đóng tab là hết) — giống mục REQ */
+    var pass=null, rows=[], stats=null, filterQ='', filterChar='', auto=true, timer=null;
+
+    function gateMsg(code){
+      if(code==='NO_PASS_SET') return 'Chưa đặt mật khẩu quản trị trong Supabase — chạy dòng SQL ⚠️ trong file supabase-admin-cmt.sql.';
+      if(code==='LOCKED') return 'Nhập sai quá nhiều — bị khoá 15 phút, thử lại sau.';
+      return 'Sai mật khẩu.';
+    }
+    function fmtTime(ts){
+      var d=new Date(ts);
+      var s=(Date.now()-ts)/1000;
+      if(s<60) return 'vừa xong';
+      if(s<3600) return Math.floor(s/60)+' phút trước';
+      if(s<86400) return Math.floor(s/3600)+' giờ trước';
+      try{ return new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}).format(d); }
+      catch(e){ return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
+    }
+    function idxOf(name){ if(typeof chars==='undefined') return -1; for(var i=0;i<chars.length;i++){ if(chars[i].name===name) return i; } return -1; }
+
+    function load(silent){
+      if(!sb){ cloud(false,'📴 Không nối được Supabase'); return; }
+      sb.rpc('cmt_admin_list',{p_pass:pass,p_limit:300}).then(function(r){
+        var res=(typeof r.data==='object'&&r.data)?r.data:null;
+        if(r.error||!res||!res.ok){
+          var code=res&&res.error?res.error:(r.error&&r.error.message)||'WRONG';
+          if(!silent){ showGate(gateMsg(code)); }
+          if(code!=='WRONG'&&code!=='LOCKED') cloud(false,'⚠️ '+gateMsg(code));
+          return;
+        }
+        rows=res.rows||[]; stats=res;
+        cloud(true,'☁️ Đã nối đám mây · cập nhật '+new Date().toLocaleTimeString('vi-VN'));
+        renderStats(); renderCharFilter(); renderList();
+      }).catch(function(e){ cloud(false,'📴 Mất mạng — chưa tải được bình luận'); if(!silent) showGate('Lỗi kết nối: '+e); });
+    }
+    function cloud(ok,msg){ var el=$('#admCloud'); el.textContent=msg; el.className='adm-cloud'+(ok?' ok':''); }
+    function showGate(msg){ $('#admErr').textContent=msg; $('#admErr').classList.add('on'); }
+
+    function renderStats(){
+      $('#stTotal').textContent=(stats&&stats.total!=null)?Number(stats.total).toLocaleString('vi-VN'):'–';
+      $('#stToday').textContent=(stats&&stats.today!=null)?Number(stats.today).toLocaleString('vi-VN'):'–';
+      $('#stShown').textContent=rows.length;
+      var top=(stats&&stats.top&&stats.top[0])?stats.top[0]:null;
+      $('#stTop').textContent=top?Number(top.n).toLocaleString('vi-VN'):'–';
+      $('#stTopChar').textContent=top?('char sôi nổi: '+top.char_name):'char sôi nổi nhất';
+    }
+    function renderCharFilter(){
+      var sel=$('#admChar'); var cur=filterChar;
+      var names=(typeof chars!=='undefined')?chars.map(function(c){ return c.name; }):[];
+      var seen={}, opts=['<option value="">Tất cả char</option>'];
+      rows.forEach(function(r){ if(!seen[r.char_name]){ seen[r.char_name]=1; opts.push('<option value="'+esc(r.char_name)+'">'+esc(r.char_name)+'</option>'); } });
+      names.forEach(function(n){ if(!seen[n]){ seen[n]=1; opts.push('<option value="'+esc(n)+'">'+esc(n)+'</option>'); } });
+      sel.innerHTML=opts.join(''); sel.value=cur;
+    }
+    function renderList(){
+      var q=filterQ.trim().toLowerCase();
+      var shown=rows.filter(function(r){
+        if(filterChar&&r.char_name!==filterChar) return false;
+        if(!q) return true;
+        return (r.author||'').toLowerCase().indexOf(q)!==-1||(r.body||'').toLowerCase().indexOf(q)!==-1||(r.char_name||'').toLowerCase().indexOf(q)!==-1;
+      });
+      var ul=$('#admList');
+      ul.innerHTML=shown.map(function(r){
+        var i=idxOf(r.char_name);
+        var href=i>=0?('character.html?i='+i):(r.char_name?('character.html?name='+encodeURIComponent(r.char_name)):'index.html');
+        var inic=esc((String(r.author||'?').trim()[0]||'?').toUpperCase());
+        var acc=(i>=0&&chars[i]&&chars[i].accent)?chars[i].accent:'#8b7bff';
+        var quote=r.parent_author?'<div class="adm-quote">↩ trả lời <b>'+esc(r.parent_author)+'</b>'+(r.parent_body?': “'+esc(r.parent_body)+'”':'')+'</div>':'';
+        return '<li class="adm-item" id="a-'+r.id+'">'+
+          '<span class="adm-ava" style="background:linear-gradient(135deg,'+acc+',#5a4bbf)">'+inic+'</span>'+
+          '<div class="adm-main">'+
+            '<div class="adm-head"><span class="adm-author">'+esc(r.author||'Khách')+'</span>'+
+            '<span class="adm-time">'+fmtTime(new Date(r.created_at).getTime())+'</span></div>'+
+            quote+
+            '<div class="adm-body">'+esc(r.body)+'</div>'+
+            '<div class="adm-meta">'+
+              '<a class="adm-pill go" href="'+href+'">📚 '+esc(r.char_name||'?')+' ↗</a>'+
+              '<span class="adm-pill heart">❤️ '+(r.hearts||0)+'</span>'+
+              (r.parent_id?'<span class="adm-pill dev">↩ phản hồi</span>':'')+
+              '<span class="adm-pill dev">máy '+(String(r.device||'').slice(0,10))+'…</span>'+
+              '<button type="button" class="adm-del" data-del="'+r.id+'">🗑 Xoá</button>'+
+            '</div>'+
+          '</div></li>';
+      }).join('');
+      $('#admEmpty').hidden=shown.length>0;
+    }
+    $('#admList').addEventListener('click',function(e){
+      var b=e.target.closest('[data-del]'); if(!b) return;
+      var id=b.getAttribute('data-del');
+      if(!confirm('Xoá bình luận này của người khác? (không thể hoàn tác)')) return;
+      b.disabled=true;
+      sb.rpc('cmt_admin_del',{p_pass:pass,cid:isNaN(parseInt(id,10))?null:parseInt(id,10)}).then(function(res){
+        var okk=res.data&&res.data.ok;
+        if(okk){ rows=rows.filter(function(x){ return String(x.id)!==String(id); }); stats.total=Math.max(0,(stats.total||1)-1); renderStats(); renderList(); toast('🗑 Đã xoá'); }
+        else { b.disabled=false; toast(res.data&&res.data.error?gateMsg(res.data.error):'Xoá chưa được — thử lại'); }
+      }).catch(function(){ b.disabled=false; toast('Lỗi kết nối'); });
+    });
+    $('#admSearch').addEventListener('input',function(){ filterQ=this.value; renderList(); });
+    $('#admChar').addEventListener('change',function(){ filterChar=this.value; renderList(); });
+    $('#admRefresh').addEventListener('click',function(){ load(true); });
+    $('#admAuto').addEventListener('click',function(){
+      auto=!auto; this.classList.toggle('on',auto);
+      if(timer){ clearInterval(timer); timer=null; }
+      if(auto) timer=setInterval(function(){ load(true); },30000);
+    });
+    $('#admOut').addEventListener('click',function(){ try{ sessionStorage.removeItem(AKEY); }catch(e){} location.reload(); });
+
+    function unlock(){ $('#admGate').hidden=true; $('#admPanel').hidden=false; $('#admOut').hidden=false; load(false);
+      if(timer) clearInterval(timer); timer=setInterval(function(){ if(auto) load(true); },30000); }
+    function tryUnlock(p,silent){
+      pass=p;
+      if(!sb){ showGate('Không nối được Supabase trên máy này.'); return; }
+      sb.rpc('cmt_admin_list',{p_pass:p,p_limit:300}).then(function(r){
+        var res=(typeof r.data==='object'&&r.data)?r.data:null;
+        if(r.error||!res||!res.ok){ var code=res&&res.error?res.error:'WRONG'; if(!silent) showGate(gateMsg(code)); return; }
+        try{ sessionStorage.setItem(AKEY,p); }catch(e){}
+        unlock();
+      }).catch(function(e){ if(!silent) showGate('Lỗi kết nối: '+e); });
+    }
+    $('#admGo').addEventListener('click',function(){
+      var v=$('#admPass').value; if(!v){ showGate('Nhập mật khẩu đã.'); return; }
+      $('#admGo').disabled=true;
+      tryUnlock(v,false); $('#admGo').disabled=false;
+    });
+    $('#admPass').addEventListener('keydown',function(e){ if(e.key==='Enter') $('#admGo').click(); });
+
+    (function boot(){ try{ var saved=sessionStorage.getItem(AKEY); if(saved) tryUnlock(saved,true); }catch(e){} })();
+  })();
+  </script>
+  <script src="chrome.js?v=palm2" defer></script>
+</body>
+</html>
