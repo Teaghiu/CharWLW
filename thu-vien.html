@@ -296,6 +296,14 @@
   #tgMenuPanel button,#tgMenuPanel a{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 10px;border:0;border-radius:10px;background:transparent;color:inherit;text-decoration:none;text-align:left;font:800 13.5px/1.4 inherit;font-family:inherit;cursor:pointer}
   #tgMenuPanel button:hover,#tgMenuPanel a:hover{background:var(--sky-100)}
   #tgMenuPanel .tg-sep{border-top:1px solid var(--line);margin:6px 4px}
+      /* ── ☰ nằm trong thanh "Toàn bộ thư viện" (chỉ màn hình dọc) ── */
+  @media (orientation:portrait){
+    body.sky .section-head{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--strip-h));z-index:70;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;min-height:54px;margin:0 -14px 6px;padding:6px 14px;background:linear-gradient(180deg,var(--sky-200) 0,var(--sky-50) 420px) fixed}
+    body.sky .sk-sticky{top:calc(env(safe-area-inset-top,0px) + var(--strip-h) + 54px)}
+    #tgMenuBtn{top:calc(env(safe-area-inset-top,0px) + var(--strip-h) + 6px);right:14px;border:1px solid var(--line);background:var(--cloud);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:22px;color:var(--ink)}
+    #tgMenuBtn:active{background:var(--sky-100);transform:none}
+    #tgMenuPanel{top:calc(env(safe-area-inset-top,0px) + var(--strip-h) + 54px)}
+  }
   #tgForestOverlay{position:fixed;inset:0;z-index:9900;background:#142d28}
   #tgForestOverlay[hidden]{display:none!important}
   #tgForestOverlay iframe{width:100%;height:100%;border:0;display:block}
@@ -309,6 +317,78 @@
   }
   </style>
   <script>if(location.hash==='#featured'){location.replace('index.html');}</script>
+  <link rel="stylesheet" href="palm.css?v=palm2">
+<style>
+/* ── THẺ THƯ VIỆN · ảnh bìa + dải thông tin ──────────────────── */
+body.sky .card,body .card{
+  border-radius:18px!important;background:var(--pc-card)!important;border:1px solid var(--pc-line-soft)!important;
+  box-shadow:0 8px 22px rgba(18,45,72,.08)!important;overflow:hidden;padding:0!important;
+}
+body.pc-night .card{background:var(--pc-card)!important;border-color:rgba(154,201,207,.2)!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
+.card-top{gap:0;padding:0;display:block}
+.card-top .avatar{width:100%;aspect-ratio:4/5;border-radius:0;margin:0;position:relative;
+  background-size:cover;background-position:center 22%!important;display:grid;place-items:center}
+.card-top .avatar::after{content:"";position:absolute;inset:auto 0 0 0;height:42%;
+  background:linear-gradient(to top,rgba(10,28,48,.62),transparent)}
+.card-top .avatar .avatar-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card-top .meta{padding:12px 14px 0}
+.card-top .meta h3{font-size:15.5px;font-weight:900;line-height:1.25;margin:0;color:var(--pc-ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.pc-night .card-top .meta h3{color:#EAF2F8}
+.card-top .meta .tag{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;max-height:22px;overflow:hidden}
+.card-top .meta .tag .tag-pill,.card-top .meta .tag span{font-size:10.5px;padding:2px 8px;border-radius:999px;
+  background:rgba(71,116,174,.1);color:var(--pc-blue);border:1px solid rgba(71,116,174,.16);font-weight:800}
+body.pc-night .card-top .meta .tag .tag-pill,body.pc-night .card-top .meta .tag span{background:rgba(154,201,207,.14);color:#9AC9CF;border-color:rgba(154,201,207,.28)}
+.card .desc{display:none}
+.card .actions{display:none}
+.sk-acts{display:flex;gap:6px;padding:10px 14px 13px;margin:0}
+.sk-chat{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border-radius:11px;
+  background:var(--pc-blue);color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;border:0}
+.sk-chat:active{background:var(--pc-blue-3)}
+.sk-more{flex:0 0 38px;min-height:38px;border-radius:11px;border:1px solid var(--pc-line);background:transparent;
+  color:var(--pc-blue);font-size:17px;font-weight:900;cursor:pointer}
+body.pc-night .sk-chat{background:var(--pc-mint);color:#0C2230}
+body.pc-night .sk-more{border-color:rgba(154,201,207,.3);color:#9AC9CF}
+
+/* lưới 2 cột trên mọi bề rộng điện thoại, 3–4 cột khi rộng hơn */
+body .grid:not(.list){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+@media (min-width:640px){body .grid:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}}
+@media (min-width:960px){body .grid:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* thẻ cô đơn ở trang cuối: căn giữa cho khỏi lệch trái */
+body .grid:not(.list) > .card:only-child{grid-column:1/-1;max-width:260px;justify-self:center}
+body .grid.list{display:flex!important;flex-direction:column!important;gap:10px!important}
+
+/* ⑤ cuộn: chỉ thanh trên + ô tìm/chip dính; thanh chuyển khung & tiêu đề trôi theo trang */
+.pc-switch{position:relative!important;top:auto!important;z-index:auto!important}
+body.sky .section-head{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;box-shadow:none!important}
+body.sky .sk-sticky,#pcLib .sk-sticky{top:var(--pc-top-h)!important}
+/* ⑥ THANH LỌC DÍNH: nền ĐẶC + kéo mép lên phủ kín khe hở dưới top-bar
+      (trước đây nền trong suốt → chữ & thẻ chạy xuyên qua) */
+body.sky .sk-sticky{
+  background:#FFFFFF!important;
+  box-shadow:0 10px 20px -16px rgba(16,52,84,.75)!important;
+  border-bottom:1px solid rgba(31,120,180,.12)!important;
+}
+body.pc-night.sky .sk-sticky{
+  background:#0E1B28!important;
+  box-shadow:0 12px 20px -14px rgba(0,0,0,.9)!important;
+  border-bottom:1px solid rgba(154,201,207,.16)!important;
+}
+/* ⑦ thanh trên cùng: đặc hơn để chữ trong thẻ không "ma" qua */
+.pc-top{background:color-mix(in srgb,var(--pc-paper) 97%,transparent)!important}
+body.pc-night .pc-top{background:rgba(14,27,40,.97)!important}
+/* ⑦b ô tìm: viền + nền rõ, không để chip/thẻ lộ qua */
+body.sky .sk-sticky .field{background:#FFFFFF!important}
+body.pc-night.sky .sk-sticky .field{
+  background:rgba(255,255,255,.09)!important;
+  border-color:rgba(154,201,207,.34)!important;
+}
+/* ⑧ chip đang chọn phải nổi trên nền — dark dùng mint, light dùng xanh đậm */
+body.pc-night.sky .sk-sticky .chip{background:rgba(255,255,255,.10)!important;color:#C7DCE6!important;border-color:rgba(154,201,207,.30)!important}
+body.pc-night.sky .sk-sticky .chip.active{background:var(--pc-mint)!important;color:#0C2230!important;border-color:transparent!important}
+body.sky .sk-sticky .chip{background:#FFFFFF!important;color:#4A6076!important;border-color:rgba(31,120,180,.20)!important}
+body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!important;border-color:#1F78B4!important}
+</style>
 </head>
 
 <body class="sky">
@@ -368,7 +448,7 @@
                             <div class="pstat"><b id="statClicks">…</b><span>🪽 Lần bước vô</span></div>
             </div>
             <div class="tag-cloud">
-              <span class="tag-pill">#WLW</span>
+              <span class="tag-pill">#REQ</span>
               <span class="tag-pill">#Hiện đại</span>
               <span class="tag-pill">#Cổ trang</span>
               <span class="tag-pill">#ABO</span>
@@ -402,13 +482,13 @@
           </div>
           <div class="chips" id="chips">
             <button class="chip active" data-filter="all">Tất cả</button>
-            <button class="chip" data-filter="#WLW">WLW</button>
             <button class="chip" data-filter="genre:hiện đại">Hiện đại</button>
             <button class="chip" data-filter="genre:cổ trang">Cổ trang</button>
             <button class="chip" data-filter="genre:aob">AOB</button>
             <button class="chip" data-filter="genre:khác">Khác</button>
             <button class="chip" data-filter="liked">❤️ Yêu thích</button>
             <button class="chip" data-filter="pinned">📌 Đã ghim</button>
+            <button class="chip" data-filter="req">💌 REQ</button>
           </div>
         </div>
 
@@ -416,13 +496,13 @@
           <div class="toolbar">
             <select id="filter" class="select">
               <option value="all">Tất cả nhóm</option>
-              <option value="#WLW">#WLW</option>
               <option value="genre:aob">AOB</option>
               <option value="genre:hiện đại">Hiện đại</option>
               <option value="genre:cổ trang">Cổ trang</option>
               <option value="genre:khác">Khác</option>
               <option value="liked">❤️ Yêu thích</option>
               <option value="pinned">📌 Đã ghim</option>
+              <option value="req">💌 REQ</option>
             </select>
             <select id="sort" class="select">
               <option value="default">Mặc định</option>
@@ -620,12 +700,13 @@
       if (filterVal === 'genre:khác') return classifyChar(item).primary === 'khác';
       if (filterVal === 'liked')  return likedSet.has(item.name);
       if (filterVal === 'pinned') return pinnedLocal.includes(item.name);
+      if (filterVal === 'req') return (item.tag || '').indexOf('#REQ') !== -1;
       return parseTags(item.tag).some(t => t === filterVal);
     }
 
     // Nhãn hiển thị thân thiện cho trạng thái filter đang chọn
     function filterLabel(v){
-      const map = { 'all': 'tất cả nhóm', '#WLW': '#WLW', 'genre:aob': 'AOB', 'genre:hiện đại': 'Hiện đại', 'genre:cổ trang': 'Cổ trang', 'genre:khác': 'Khác', 'liked': '❤️ Yêu thích', 'pinned': '📌 Đã ghim' };
+      const map = { 'all': 'tất cả nhóm', '#WLW': '#WLW', 'genre:aob': 'AOB', 'genre:hiện đại': 'Hiện đại', 'genre:cổ trang': 'Cổ trang', 'genre:khác': 'Khác', 'liked': '❤️ Yêu thích', 'pinned': '📌 Đã ghim', 'req': '💌 REQ' };
       return map[v] || v;
     }
 
@@ -1259,5 +1340,14 @@
       });
     }
     </script>
+  <nav class="tabbar" aria-label="Điều hướng nhanh">
+    <a href="thu-vien.html" class="tab-item active"><span class="tab-ico">📚</span><span>Thư viện</span></a>
+    <a href="index.html" class="tab-item"><span class="tab-ico">⭐</span><span>Nhân vật</span></a>
+    <a href="commands.html" class="tab-item"><span class="tab-ico">📜</span><span>Lệnh</span></a>
+    <a href="isekai-guide.html" class="tab-item"><span class="tab-ico">🌀</span><span>Cẩm nang</span></a>
+    <a href="req.html" class="tab-item"><span class="tab-ico">💌</span><span>REQ</span></a>
+  </nav>
+
+  <script src="chrome.js?v=palm2" defer></script>
 </body>
 </html>
