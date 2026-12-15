@@ -12,14 +12,12 @@ Trang **`admin-cmt.html`** — chỉ MỌI mình bạn mở được (bằng m�
 
 ## Cài đặt — 2 bước
 
-### Bước 1 — Chạy SQL (một lần)
-1. Supabase → SQL Editor → dán toàn bộ file **`supabase-admin-cmt.sql`** → Run → Success
-2. **Đặt mật khẩu** — chạy THÊM dòng này (đổi `MẬT_KHẨU` thành của bạn; **đừng lưu dòng này lên GitHub**):
-```sql
-insert into public.app_config(key,value) values ('cmt_admin_pass','MẬT_KHẨU')
-  on conflict (key) do update set value = excluded.value;
-```
-3. Muốn đổi mật khẩu sau này: chạy lại đúng dòng đó.
+### Bước 1 — Chạy SQL (một lần duy nhất)
+1. Mở file **`supabase-admin-cmt.sql`**, kéo xuống **cuối file**, sửa `DOI-MAT-KHAU-O-DAY` thành mật khẩu bạn muốn
+2. Copy **toàn bộ** file → Supabase → SQL Editor → dán → **Run** → Success (vừa tạo bảng + hàm, vừa đặt mật khẩu trong 1 lần)
+3. Muốn đổi mật khẩu sau này: chạy lại toàn bộ file (hoặc chỉ dòng cuối cùng)
+
+> ❗ Đừng chạy dòng đặt mật khẩu RIÊNG trước khi chạy file chính — sẽ báo lỗi `relation "app_config" does not exist` (bảng chưa được tạo).
 
 ### Bước 2 — Upload 1 file
 - `admin-cmt.html` ➕ thêm mới lên `main` — **không cần đụng file nào khác**
@@ -31,5 +29,5 @@ insert into public.app_config(key,value) values ('cmt_admin_pass','MẬT_KHẨU'
 3. Xem, tìm, lọc; bấm 🗑 để xoá bình luận xấu; bấm nhãn `📚 Tên char ↗` để mở đúng trang nhân vật
 4. Trang này **không có link công khai** trong menu — ai không biết đường dẫn thì không vào được, mà vào được cũng không xem được (cần mật khẩu)
 
-> ⚠️ Chưa đặt mật khẩu mà mở trang → sẽ hiện đúng lời nhắc "Chưa đặt mật khẩu quản trị…" — quay lại Bước 1.2.
-> Mật khẩu không sai giới hạn tồn tại mãi: sai 5 lần → tự khoá 15 phút (giống REQ), đúng thì mở khóa và xoá bộ đếm.
+> ⚠️ Nếu đã bấm Run với mật khẩu tạm `DOI-MAT-KHAU-O-DAY`: vào trang quản trị đăng nhập bằng đúng chuỗi đó, rồi chạy lại file SQL với mật khẩu mới.
+> Sai mật khẩu 5 lần → tự khoá 15 phút (giống REQ), hết giờ hoặc đăng nhập đúng thì tự mở và xoá bộ đếm.

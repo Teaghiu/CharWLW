@@ -1,12 +1,10 @@
 -- TeaGhiu · ADMIN BÌNH LUẬN — xem/xoá bình luận của MỌI NGƯỜI, MỌI CHAR (kiểu mục REQ)
 -- ═══════════════════════════════════════════════════════════════
--- Chạy MỘT LẦN: Supabase → SQL Editor → dán toàn bộ → Run.
+-- Chạy MỘT LẦN duy nhất: Supabase → SQL Editor → dán toàn bộ → Run.
 --
--- ⚠️ SAU KHI RUN: đặt mật khẩu quản trị bằng cách chạy THÊM 1 dòng riêng
---    (đổi MẬT_KHẨU thành của bạn, KHÔNG lưu dòng này lên GitHub):
---
---    insert into public.app_config(key,value) values ('cmt_admin_pass','MẬT_KHẨU')
---      on conflict (key) do update set value = excluded.value;
+-- ⚠️ TRƯỚC KHI BẤM RUN: kéo xuống CUỐI file, sửa dòng cuối cùng
+--    'DOI-MAT-KHAU-O-DAY'  →  thành mật khẩu bạn muốn.
+--    (Muốn đổi mật khẩu sau này: chạy lại toàn bộ file này, hoặc chỉ chạy dòng cuối.)
 --
 -- Trang quản trị:  …/admin-cmt.html  (ghi dấu bookmark — không có link công khai)
 -- ═══════════════════════════════════════════════════════════════
@@ -90,3 +88,13 @@ end $$;
 
 grant execute on function public.cmt_admin_list(text, int) to anon;
 grant execute on function public.cmt_admin_del(text, bigint) to anon;
+
+
+-- ═══════════════════════════════════════════════════════════════
+-- BƯỚC CUỐI — ĐẶT MẬT KHẨU QUẢN TRỊ
+-- Sửa 'DOI-MAT-KHAU-O-DAY' thành mật khẩu bạn muốn RỒI mới bấm Run!
+-- (Dòng này nằm cuối file nên nếu quên sửa, mật khẩu tạm sẽ là
+--  DOI-MAT-KHAU-O-DAY — đăng nhập được, nhưng nên đổi lại sớm.)
+-- ═══════════════════════════════════════════════════════════════
+insert into public.app_config(key,value) values ('cmt_admin_pass','DOI-MAT-KHAU-O-DAY')
+  on conflict (key) do update set value = excluded.value;
