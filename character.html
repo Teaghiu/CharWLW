@@ -94,6 +94,7 @@
   .cmt-sub{list-style:none;margin:8px 0 0;padding:0 0 0 2px}
   .cmt-sub .cmt{border-top:1px dashed var(--line);padding-top:10px}
   .cmt-sub .cmt-ava{flex-basis:30px;width:30px;height:30px;font-size:12px}
+  .cmt.replying{background:var(--sky-50);border-radius:12px;box-shadow:inset 3px 0 0 var(--pv-acc)}
   .cmt-empty{text-align:center;color:var(--muted);font-size:13px;padding:16px 6px 6px}
   .cmt-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:var(--cloud);color:var(--ink);
     border:1px solid var(--line);border-radius:14px;padding:11px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 30px rgba(10,25,55,.25);transition:transform .3s;z-index:9800}
@@ -269,6 +270,10 @@
     nameInput.addEventListener('input',function(){ lsSet('cmt_name',nameInput.value.trim()); });
     var list=[], cloudOK=false, cloudTried=false, replyTo=null, hearted={};
     try{ hearted=JSON.parse(lsGet('cmt_hearts','{}'))||{}; }catch(e){ hearted={}; }
+    /* tim đang chờ server xác nhận (tự thử lại sau mỗi lần tải lại — hết lỗi "tim bị reset") */
+    var pendingHearts={};
+    try{ pendingHearts=JSON.parse(lsGet('cmt_pending','{}'))||{}; }catch(e){ pendingHearts={}; }
+    function savePending(){ lsSet('cmt_pending',JSON.stringify(pendingHearts)); }
     function localAll(){ try{ return JSON.parse(lsGet(CKEY,'[]'))||[]; }catch(e){ return []; } }
     function localSave(arr){ lsSet(CKEY,JSON.stringify(arr)); }
     function ago(ts){ var s=(Date.now()-ts)/1000;
@@ -280,18 +285,34 @@
     function loadCloud(){
       if(!sb){ setCloud(false,'📴 Chế độ máy này (chưa nối được Supabase)'); return Promise.resolve(); }
       return sb.from('char_comments').select('*').eq('char_name',it.name).order('created_at',{ascending:true}).limit(300)
-        .then(function(r){ if(r.error) throw r.error; cloudOK=true; cloudTried=true; list=r.data||[]; setCloud(true,'☁️ Đã nối đám mây — bình luận của mọi người cùng thấy'); render(); })
+        .then(function(r){ if(r.error) throw r.error; cloudOK=true; cloudTried=true; list=r.data||[]; setCloud(true,'☁️ Đã nối đám mây — bình luận của mọi người cùng thấy'); render(); replayPendingHearts(); })
         .catch(function(){ cloudOK=false; cloudTried=true; setCloud(false,'📴 Chế độ máy này (bảng bình luận chưa tạo hoặc mất mạng)'); render(); });
     }
     function mine(c){ return c.device===device; }
     function render(){
-      var roots=list.filter(function(c){ return !c.parent_id; });
-      var subs={};
-      list.forEach(function(c){ if(c.parent_id){ (subs[c.parent_id]=subs[c.parent_id]||[]).push(c); } });
+      /* xếp "luồng": mỗi trả lời gắn vào TỔ TIÊU của nó (trả-lời-trả-lời vẫn hiện đúng dưới cmt gốc);
+         phản hồi có cha bị mất → tự thành bình luận gốc, không bao giờ biến mất */
+      var byId={};
+      list.forEach(function(c){ byId[String(c.id)]=c; });
+      function topAncestor(c){
+        var cur=c, guard=0;
+        while(cur&&cur.parent_id&&byId[String(cur.parent_id)]&&guard++<10) cur=byId[String(cur.parent_id)];
+        return cur||c;
+      }
+      var roots=[], subs={};
+      list.forEach(function(c){
+        if(!c.parent_id||!byId[String(c.parent_id)]){ roots.push(c); return; }
+        var top=topAncestor(c);
+        if(String(top.id)===String(c.id)){ roots.push(c); return; }
+        (subs[String(top.id)]=subs[String(top.id)]||[]).push(c);
+      });
+      var byTime=function(a,b){ return new Date(a.created_at||0)-new Date(b.created_at||0); };
+      roots.sort(byTime);
+      Object.keys(subs).forEach(function(k){ subs[k].sort(byTime); });
       $('#cmtN').textContent=list.length;
       var ul=$('#cmtList');
       var html=roots.map(function(c){
-        var ch=subs[c.id]||[];
+        var ch=subs[String(c.id)]||[];
         return liHTML(c)+
           (ch.length?'<ul class="cmt-sub">'+ch.map(liHTML).join('')+'</ul>':'')+
         '</li>';
@@ -315,15 +336,29 @@
     }
     $('#cmtList').addEventListener('click',function(e){
       var h=e.target.closest('[data-hrt]'), r=e.target.closest('[data-rep]'), d=e.target.closest('[data-del]');
-      if(h){ var id=h.getAttribute('data-hrt'); var c=find(id); if(!c) return;
+      if(h){ var id=h.getAttribute('data-hrt');
         var on=!hearted[id]; hearted[id]=on?1:0; if(!on) delete hearted[id];
         lsSet('cmt_hearts',JSON.stringify(hearted));
-        if(cloudOK&&sb) sb.rpc('cmt_heart',{cid:id,d:on?1:-1}).catch(function(){});
-        c.hearts=Math.max(0,(c.hearts||0)+(on?1:-1)); if(c._local){ var arr=localAll(); var lc=arr.find(function(x){ return x.id===id; }); if(lc){ lc.hearts=c.hearts; localSave(arr); } }
-        render(); return; }
-      if(r){ replyTo=r.getAttribute('data-rep'); $('#cmtReplyWho').textContent='↩ Đang trả lời '+r.getAttribute('data-who');
-        $('#cmtReplyBar').classList.add('on'); $('#cmtText').focus();
-        if($('#cmtText').scrollIntoView) $('#cmtText').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+        var c=find(id);
+        if(c){ c.hearts=Math.max(0,(c.hearts||0)+(on?1:-1));
+          if(c._local){ var arr=localAll(); var lc=arr.find(function(x){ return String(x.id)===String(id); }); if(lc){ lc.hearts=c.hearts; localSave(arr); } } }
+        /* gửi server: thử dạng đủ tham số (tạo thông báo 🔔) → dạng cũ → REST trực tiếp; thất bại thì giữ trong hàng chờ tự thử lại */
+        pendingHearts[id]=(pendingHearts[id]||0)+(on?1:-1); savePending();
+        sendHeart(id,on?1:-1);
+        render();
+        toast(on?'❤️ Đã tim bình luận':'🤍 Đã bỏ tim');
+        return; }
+      if(r){ replyTo=r.getAttribute('data-rep');
+        var pc=find(replyTo);
+        ta.dataset.reply=replyTo;
+        $('#cmtReplyWho').textContent='↩ Đang trả lời '+(r.getAttribute('data-who')||'bình luận')+(pc&&pc.body?' · “'+(pc.body.length>46?pc.body.slice(0,46)+'…':pc.body)+'”':'');
+        $('#cmtReplyBar').classList.add('on');
+        ta.placeholder='Trả lời '+(r.getAttribute('data-who')||'bình luận này')+'… (nhớ bấm Gửi)';
+        [...document.querySelectorAll('.cmt.replying')].forEach(function(el){ el.classList.remove('replying'); });
+        var li=document.getElementById('c-'+replyTo); if(li) li.classList.add('replying');
+        ta.focus();
+        if(ta.scrollIntoView) ta.scrollIntoView({behavior:'smooth',block:'center'});
+        return; }
       if(d){ var did=d.getAttribute('data-del'); if(!confirm('Xoá bình luận này?')) return;
         list=list.filter(function(c){ return c.id!=did && c.parent_id!=did; });
         if(cloudOK&&sb){ sb.rpc('cmt_del',{cid:parseInt(did,10),p_device:device}).catch(function(){}); }
@@ -331,25 +366,66 @@
         render(); toast('🗑 Đã xoá'); return; }
     });
     function find(id){ return list.find(function(c){ return String(c.id)===String(id); }); }
-    $('#cmtReplyCancel').addEventListener('click',function(){ replyTo=null; $('#cmtReplyBar').classList.remove('on'); });
+    $('#cmtReplyCancel').addEventListener('click',function(){ replyTo=null; delete ta.dataset.reply;
+      $('#cmtReplyBar').classList.remove('on'); ta.placeholder='Cảm nhận về nhân vật, lời ngỏ RP, anyone?…';
+      [...document.querySelectorAll('.cmt.replying')].forEach(function(el){ el.classList.remove('replying'); }); });
     var ta=$('#cmtText');
     ta.addEventListener('input',function(){ $('#cmtHint').textContent=ta.value.length+'/800'; });
+    /* PID cha: ưu tiên dữ liệu gắn trên ô nhập (không mất khi có lần tải lại xen giữa) */
+    function currentPid(){ var p=(ta.dataset&&ta.dataset.reply)||replyTo; return p?(isNaN(parseInt(p,10))?null:parseInt(p,10)):null; }
+    function clearReplyMode(){
+      replyTo=null; if(ta.dataset) delete ta.dataset.reply;
+      $('#cmtReplyBar').classList.remove('on'); ta.placeholder='Cảm nhận về nhân vật, lời ngỏ RP, anyone?…';
+      [...document.querySelectorAll('.cmt.replying')].forEach(function(el){ el.classList.remove('replying'); });
+    }
     function send(){
       var body=ta.value.trim(); if(!body){ ta.focus(); return; }
       var who=nameInput.value.trim()||('Khách '+Math.floor(1000+Math.random()*9000)); lsSet('cmt_name',who);
       var sendBtn=$('#cmtSend'); sendBtn.disabled=true;
-      function done(c){ ta.value=''; $('#cmtHint').textContent='0/800'; replyTo=null; $('#cmtReplyBar').classList.remove('on');
+      /* PID cha: dữ liệu gắn trên ô nhập (không mất khi có lần tải lại xen giữa).
+         Cha là bình luận CỤC BỘ (id "L…") → trả lời chỉ lưu máy, lồng cục bộ; cha trên cloud → gửi đám mây. */
+      var raw=(ta.dataset&&ta.dataset.reply)||replyTo||'';
+      var isLocalParent=/^L/.test(String(raw));
+      var pid=(!isLocalParent&&raw&&!isNaN(parseInt(raw,10)))?parseInt(raw,10):null;
+      function localRow(){ return {id:'L'+Date.now(),char_name:it.name,parent_id:raw||null,author:who,device:device,body:body,hearts:0,created_at:new Date().toISOString(),_local:true}; }
+      function done(){ ta.value=''; $('#cmtHint').textContent='0/800'; clearReplyMode();
         sendBtn.disabled=false; render(); toast('✅ Đã gửi bình luận');
         if(cloudOK) setTimeout(loadCloud,900); }
-      if(cloudOK&&sb){
-        sb.rpc('cmt_add',{p_char:it.name,p_body:body,p_author:who,p_device:device,p_parent:replyTo?parseInt(replyTo,10):null})
+      function toLocal(msg){ var c=localRow(); var arr=localAll(); arr.push(c); localSave(arr); list.push(c); done(); if(msg) setCloud(false,msg); }
+      if(cloudOK&&sb&&!isLocalParent){
+        sb.rpc('cmt_add',{p_char:it.name,p_body:body,p_author:who,p_device:device,p_parent:pid})
           .then(function(res){ if(res.error) throw res.error; done(); })
-          .catch(function(){ var c={id:'L'+Date.now(),char_name:it.name,parent_id:replyTo||null,author:who,device:device,body:body,hearts:0,created_at:new Date().toISOString(),_local:true};
-            var arr=localAll(); arr.push(c); localSave(arr); list.push(c); done(); setCloud(false,'📴 Mất mạng lúc gửi — đã lưu trên máy này'); });
+          /* hàm RPC chưa có trong DB → chèn thẳng qua REST (bảng + RLS vẫn hoạt động) */
+          .catch(function(){
+            return sb.from('char_comments').insert({char_name:it.name,parent_id:pid,author:who,device:device,body:body}).select('id')
+              .then(function(res2){ if(res2.error) throw res2.error; done(); });
+          })
+          .catch(function(){ toLocal('📴 Chưa lưu được lên đám mây — đã lưu trên máy này'); });
       } else {
-        var c={id:'L'+Date.now(),char_name:it.name,parent_id:replyTo||null,author:who,device:device,body:body,hearts:0,created_at:new Date().toISOString(),_local:true};
-        var arr=localAll(); arr.push(c); localSave(arr); list.push(c); done();
+        toLocal();
       }
+    }
+    /* ── TIM: đủ tham số (tạo thông báo) → dạng cũ → REST; hết cách thì giữ hàng chờ, tự thử lại sau mỗi lần tải ── */
+    function sendHeart(id, delta){
+      if(!cloudOK||!sb) return;
+      var who=nameInput.value.trim()||'Khách';
+      var fin=function(){ delete pendingHearts[id]; savePending(); };
+      sb.rpc('cmt_heart',{cid:id,d:delta,p_device:device,p_actor:who})
+        .then(function(res){ if(res.error) throw res.error; fin(); })
+        .catch(function(){
+          return sb.rpc('cmt_heart',{cid:id,d:delta})
+            .then(function(res2){ if(res2.error) throw res2.error; fin(); })
+            .catch(function(){
+              var c=find(id); if(!c||c._local){ fin(); return; }
+              var nh=Math.max(0,(c.hearts||0));
+              return sb.from('char_comments').update({hearts:nh}).eq('id',isNaN(parseInt(id,10))?null:parseInt(id,10))
+                .then(function(res3){ if(res3.error) throw res3.error; fin(); })
+                .catch(function(){ /* giữ pendingHearts — lần tải sau tự thử lại */ });
+            });
+        });
+    }
+    function replayPendingHearts(){
+      Object.keys(pendingHearts).forEach(function(id){ var d=pendingHearts[id]; if(d) sendHeart(id,d); else delete pendingHearts[id]; });
     }
     $('#cmtSend').addEventListener('click',send);
     ta.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') send(); });
@@ -361,6 +437,7 @@
     document.addEventListener('visibilitychange',function(){ if(!document.hidden&&cloudOK) loadCloud().then(mergeLocal).then(render); });
   })();
   </script>
+  <script src="notifs.js?v=1" defer></script>
   <script src="music-player-v4.js" defer></script>
   <script src="chrome.js?v=palm2" defer></script>
 </body>
