@@ -1300,6 +1300,9 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
       '<button type="button" id="tgThemeBtn">☀️ / 🌙 Chuyển sáng ↔ tối</button>'+
       '<button type="button" id="tgMusicBtn">🎵 Hộp nhạc</button>';
     document.body.appendChild(btn); document.body.appendChild(panel);
+    /* 🕊️ / 🍱 xem thử — chỉ hiện khi widget đã tải xong (greeting-mail.js / bento-lunch.js) */
+    if (typeof window.__tgMailPreview === 'function') panel.insertAdjacentHTML('beforeend','<button type="button" id="tgMailBtn">🕊️ Xem thư chào (thử)</button>');
+    if (typeof window.__tgBentoPreview === 'function') panel.insertAdjacentHTML('beforeend','<button type="button" id="tgBentoBtn">🍱 Xem hộp cơm (thử)</button>');
     const close=()=>{ panel.hidden=true; btn.setAttribute('aria-expanded','false'); };
     btn.addEventListener('click',e=>{ e.stopPropagation(); panel.hidden=!panel.hidden; btn.setAttribute('aria-expanded',String(!panel.hidden)); });
     document.addEventListener('click',e=>{ if(!panel.hidden && !panel.contains(e.target) && e.target!==btn) close(); });
@@ -1308,6 +1311,8 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     document.getElementById('tgThemeBtn').addEventListener('click',function(){ close(); const m=document.getElementById('skyMoon'); if(m) m.click(); });
     function openMusic(){ const disc=document.getElementById('bgmDisc'); if(disc) disc.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); }
     document.getElementById('tgMusicBtn').addEventListener('click',function(){ close(); openMusic(); });
+    const tgMailBtn=document.getElementById('tgMailBtn'); if(tgMailBtn) tgMailBtn.addEventListener('click',function(){ close(); window.__tgMailPreview(); });
+    const tgBentoBtn=document.getElementById('tgBentoBtn'); if(tgBentoBtn) tgBentoBtn.addEventListener('click',function(){ close(); window.__tgBentoPreview(); });
     /* 🌲 khu rừng: mở overlay iframe — hộp nhạc không bị tải lại */
     let overlay=null,frame=null,oldOverflow='';
     function send(action,extra){ extra=extra||{}; if(frame) frame.contentWindow.postMessage(Object.assign({source:'teaghiu-portal',action:action},extra),location.origin); }

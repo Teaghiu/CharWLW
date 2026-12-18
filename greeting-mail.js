@@ -41,6 +41,7 @@ const greetings={morning:[
     hour:'2-digit', minute:'2-digit', hourCycle:'h23'
   });
   let slot = null, timer = null, state = 'hidden', returnFocus = null;
+  let preview = false; // đang mở "bản xem thử" từ menu ☰ (không tính là đã đọc)
   let remembered = {}; // vẫn dùng được trong phiên nếu trình duyệt chặn lưu trữ
 
   function clock(now = new Date()) {
@@ -49,7 +50,7 @@ const greetings={morning:[
     const hour = Number(parts.hour);
     const period = hour >= 7 && hour < 10 ? 'morning' : hour >= 21 && hour < 23 ? 'evening' : null;
     const weekday = new Date(Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day))).getUTCDay();
-    return {date,period,index:(weekday+6)%7,key:date+'|'+period};
+    return {date,hour,period,index:(weekday+6)%7,key:date+'|'+period};
   }
   function readRecord() {
     try { const parsed = JSON.parse(localStorage.getItem(STORE) || '{}');
@@ -81,11 +82,12 @@ const greetings={morning:[
     returnFocus = null;
   }
   function sync() {
+    if (preview && state === 'letter') return; // thư xem thử đang mở — không tự ẩn
     const current = clock();
     if (!current.period) { hideAll(); slot = null; return; }
     if (slot && slot.key === current.key && (state === 'opening' || state === 'letter')) return;
     if (!slot || slot.key !== current.key) { hideAll(); slot = current; }
-    if (alreadyRead(current)) { hideAll(); return; }
+    if (!preview && alreadyRead(current)) { hideAll(); return; }
     $('phaseRoot').classList.toggle('night',current.period === 'evening');
     $('widget').hidden = false;
     $('mailbox').setAttribute('aria-label','Mở lời chào buổi '+(current.period === 'morning'?'sáng':'tối'));
@@ -120,11 +122,29 @@ const greetings={morning:[
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     timer = setTimeout(() => showLetter(key), reduced ? 120 : slot.period === 'morning' ? 3900 : 4500);
   });
-  $('close').addEventListener('click', () => { hideAll(); sync(); });
-  root.addEventListener('keydown', e => { if (e.key === 'Escape') { hideAll(); sync(); } });
+  $('close').addEventListener('click', () => { preview = false; hideAll(); sync(); });
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') { preview = false; hideAll(); sync(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   window.addEventListener('pageshow',sync);
   window.addEventListener('storage', e => { if (e.key === STORE) sync(); });
+  /* Xem thử: mở ngay lá thư hôm nay bất kể giờ — dùng cho mục ☰ trên trang Thư viện.
+     KHÔNG tính là "đã đọc": không ảnh hưởng lịch chim đưa thư thật. */
+  window.__tgMailPreview = function () {
+    const c = clock();
+    const period = (c.hour >= 5 && c.hour < 15) ? 'morning' : 'evening';
+    preview = true; slot = null;
+    $('phaseRoot').classList.toggle('night', period === 'evening');
+    $('message').textContent = greetings[period][c.index];
+    $('heading').textContent = period === 'morning' ? 'Chào ngày mới ♡' : 'Một tối bình yên ☾';
+    $('stamp').textContent = 'MỘT LÁ THƯ TỪ TEAGHIU';
+    $('dayLabel').textContent = 'Bản xem thử ♡';
+    $('widget').hidden = true;
+    $('mailbox').className = 'mailbox idle'; $('mailbox').disabled = false;
+    $('letter').classList.add('visible');
+    $('letter').setAttribute('aria-hidden','false');
+    state = 'letter';
+    $('close').focus({preventScroll:true});
+  };
   setInterval(sync,15000);
   sync();
 })();

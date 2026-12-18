@@ -45,6 +45,7 @@
   const STORE = 'teaghiu_bento_daily_v1';
   const fmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
   let record={}, phase=null, timer=null, state='hidden';
+  let preview=false; // đang mở "bản xem thử" từ menu ☰ (không tính là đã dùng bữa)
   function clock(now=new Date()){
     const p=Object.fromEntries(fmt.formatToParts(now).map(x=>[x.type,x.value]));
     return {date:p.year+'-'+p.month+'-'+p.day,available:Number(p.hour)>=11 && Number(p.hour)<13};
@@ -64,6 +65,7 @@
   }
   function hide(){clearTimeout(timer);$('launcher').hidden=true;$('card').hidden=true;$('launch').disabled=false;$('launch').className='launch idle';state='hidden';}
   function sync(){
+    if(preview && state==='card')return; /* thẻ xem thử đang mở — không tự ẩn */
     const c=clock();
     if(!c.available){hide();phase=null;return;}
     if(phase===c.date && (state==='opening'||state==='card'))return;
@@ -72,8 +74,9 @@
     if(!chosen || record.read){hide();return;}
     $('launcher').hidden=false;$('hint').textContent='Hộp cơm bí mật ♡';state='idle';
   }
-  function reveal(){
-    const c=clock();if(!c.available || c.date!==phase){sync();return;}
+  function reveal(asPreview){
+    const c=clock();
+    if(!asPreview && (!c.available || c.date!==phase)){sync();return;}
     const picked=choose(c.date);if(!picked){hide();return;}
     const d=description(picked.item);
     $('name').textContent=d.name;
@@ -86,17 +89,23 @@
     $('portrait').alt=d.name;
     $('portrait').src='chars/pic'+String(picked.index+1).padStart(3,'0')+'.jpg';
     $('portrait').onerror=()=>{$('portrait').hidden=true;$('fallback').hidden=false;};
-    $('launcher').hidden=true;$('card').hidden=false;state='card';record.read=true;save();$('card').focus({preventScroll:true});
-  }
+    $('launcher').hidden=true;$('card').hidden=false;state='card';if(asPreview){preview=true;}else{record.read=true;save();}$('card').focus({preventScroll:true});
+  };
   $('launch').onclick=()=>{
     sync();if(state!=='idle')return;
     state='opening';$('launch').className='launch opening';$('launch').disabled=true;$('hint').textContent='Mở bữa trưa nào…';
     timer=setTimeout(reveal,matchMedia('(prefers-reduced-motion: reduce)').matches?120:2300);
   };
-  $('close').onclick=()=>{hide();sync();};
-  root.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();sync();}});
+  $('close').onclick=()=>{preview=false;hide();sync();};
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'){preview=false;hide();sync();}});
   window.addEventListener('pageshow',sync);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
   window.addEventListener('storage',e=>{if(e.key===STORE)sync();});
+  /* Xem thử: mở ngay hộp cơm hôm nay bất kể giờ — dùng cho mục ☰ trên trang Thư viện.
+     KHÔNG tính là "đã dùng bữa": tới 11h–13h thật hộp cơm vẫn hiện như thường. */
+  window.__tgBentoPreview=function(){
+    if(state==='opening')return;
+    reveal(true);
+  };
   setInterval(sync,15000);sync();
 })();
