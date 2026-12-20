@@ -1,12 +1,13 @@
-/* TeaGhiu · page-transition.js v2 (pt2) — Chuyển trang kiểu COMIC 🐾
+/* TeaGhiu · page-transition.js v3 (pt3) — Chuyển trang kiểu COMIC 🐾
    ─────────────────────────────────────────────────────────────
    • Hiện màn chuyển trang (~1.1s + mờ 0.3s) khi VỪA ĐẾN một trang mới từ trang khác trong web
      (bấm tab dưới, menu ☰, thẻ nhân vật, link, hoặc code location.href…).
    • KHÔNG hiện khi: mở tab mới / gõ link / F5 tải lại / nút Back-Forward / chạy trong iframe (Khu rừng).
    • Mèo hầu đứng trên đầu thanh tiến trình, chạy 0→100%, nhún nhảy; hoa hai bên lắc.
      Trên đầu mèo có loader "tia nan hoa" (12 tia tối dần quanh vòng).
-   • Dùng 1 dòng trong <head> của mỗi trang:  <script src="page-transition.js?v=pt2"></script>
-   • File này cũng cấp CSS "con mèo" (.tgc) cho màn chào ở index.html.
+   • Dùng 1 dòng trong <head> của mỗi trang:  <script src="page-transition.js?v=pt3"></script>
+   • Mèo được VẼ BẰNG SVG (không dùng ảnh, không có khung). File này cũng vẽ mèo cho màn chào index.html
+     (chỗ nào có <span class="tgc" data-tgc></span> sẽ được điền mèo).
    • Chỉ dùng transform/opacity → mượt trên điện thoại. Tự tắt khi prefers-reduced-motion. */
 (function () {
   'use strict';
@@ -22,40 +23,38 @@
 
   /* ============ CSS ============ */
   var CSS =
-    /* ---- CON MÈO dùng chung (--w = bề rộng mèo, mặc định 112px) ---- */
-    '.tgc{display:block;position:relative;width:var(--w,112px);height:calc(var(--w,112px)*.5553);pointer-events:none}' +
+    /* ---- CON MÈO vẽ bằng SVG (không ảnh, không khung). --w = bề rộng mèo ---- */
+    '.tgc{display:block;position:relative;width:var(--w,120px);height:calc(var(--w,120px)*.6);pointer-events:none}' +
     '.tgc-hop{display:block;width:100%;height:100%;transform-origin:50% 100%;will-change:transform;' +
       'animation:tgcHop .56s cubic-bezier(.4,0,.6,1) infinite}' +
-    '.tgc-in{display:block;position:relative;width:100%;height:100%;overflow:hidden;background:#fff;' +
-      'border-radius:calc(var(--w,112px)*.17);isolation:isolate;-webkit-transform:translateZ(0);transform:translateZ(0);' +
-      'box-shadow:0 0 0 2.5px #fff,0 8px 16px rgba(18,45,72,.30)}' +
-    '.tgc-in img{position:absolute;display:block;max-width:none;height:auto;width:calc(var(--w,112px)*1.03018);' +
-      'left:calc(var(--w,112px)*-.03018);top:calc(var(--w,112px)*-.24145);' +
-      '-webkit-user-select:none;user-select:none;-webkit-user-drag:none}' +
-    /* thân mèo: toàn ảnh TRỪ hai vùng hoa (khoét lỗ) */
-    '.tgc-b{-webkit-clip-path:polygon(0 0,100% 0,100% 62.9%,69.5% 62.9%,69.5% 75.8%,100% 75.8%,100% 100%,0 100%,0 77.3%,36.3% 77.3%,36.3% 46.9%,0 46.9%);' +
-      'clip-path:polygon(0 0,100% 0,100% 62.9%,69.5% 62.9%,69.5% 75.8%,100% 75.8%,100% 100%,0 100%,0 77.3%,36.3% 77.3%,36.3% 46.9%,0 46.9%)}' +
-    /* hoa trái (bó hoa + hoa vàng) và hoa phải: lắc quanh bàn tay mèo */
-    '.tgc-l{-webkit-clip-path:inset(46.9% 63.7% 22.7% 0);clip-path:inset(46.9% 63.7% 22.7% 0);' +
-      'transform-origin:35.9% 64.5%;mix-blend-mode:multiply;animation:tgcL .56s ease-in-out infinite}' +
-    '.tgc-r{-webkit-clip-path:inset(62.9% 0 24.2% 69.5%);clip-path:inset(62.9% 0 24.2% 69.5%);' +
-      'transform-origin:69.5% 65.4%;mix-blend-mode:multiply;animation:tgcR .56s ease-in-out infinite}' +
+    '.tgc-svg{display:block;width:100%;height:100%;overflow:visible}' +
+    '.tgc-svg .al,.tgc-svg .ar,.tgc-svg .eL,.tgc-svg .eR,.tgc-svg .f1,.tgc-svg .f2,.tgc-svg .ln{transform-box:view-box}' +
+    '.tgc-svg .al{transform-origin:78px 80px;animation:tgcAL .56s ease-in-out infinite}' +
+    '.tgc-svg .ar{transform-origin:122px 80px;animation:tgcAR .56s ease-in-out infinite}' +
+    '.tgc-svg .eL{transform-origin:76px 32px;animation:tgcEar .28s ease-in-out infinite alternate}' +
+    '.tgc-svg .eR{transform-origin:124px 32px;animation:tgcEar .28s ease-in-out infinite alternate-reverse}' +
+    '.tgc-svg .f1{animation:tgcFt .28s ease-in-out infinite alternate}' +
+    '.tgc-svg .f2{animation:tgcFt .28s ease-in-out infinite alternate-reverse}' +
+    '.tgc-svg .ln{animation:tgcLn .28s ease-in-out infinite alternate}' +
     '@keyframes tgcHop{' +
       '0%{transform:translateY(0) scale(1.08,.9) rotate(-3deg)}' +
-      '28%{transform:translateY(calc(var(--w,112px)*-.15)) scale(.92,1.1) rotate(3deg)}' +
+      '28%{transform:translateY(calc(var(--w,120px)*-.12)) scale(.92,1.1) rotate(3deg)}' +
       '52%{transform:translateY(0) scale(1.1,.88) rotate(-2deg)}' +
-      '76%{transform:translateY(calc(var(--w,112px)*-.06)) scale(.97,1.03) rotate(2deg)}' +
+      '76%{transform:translateY(calc(var(--w,120px)*-.05)) scale(.97,1.03) rotate(2deg)}' +
       '100%{transform:translateY(0) scale(1.08,.9) rotate(-3deg)}}' +
-    '@keyframes tgcL{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}' +
-    '@keyframes tgcR{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-6deg)}}' +
+    '@keyframes tgcAL{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(10deg)}}' +
+    '@keyframes tgcAR{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-9deg)}}' +
+    '@keyframes tgcEar{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}' +
+    '@keyframes tgcFt{from{transform:translateY(0)}to{transform:translateY(-5px)}}' +
+    '@keyframes tgcLn{from{opacity:.15}to{opacity:1}}' +
     '@keyframes tgcLift{0%,52%,100%{transform:translateY(0)}' +
-      '28%{transform:translateY(calc(var(--w,112px)*-.15))}76%{transform:translateY(calc(var(--w,112px)*-.06))}}' +
+      '28%{transform:translateY(calc(var(--w,120px)*-.12))}76%{transform:translateY(calc(var(--w,120px)*-.05))}}' +
 
     /* đặt SAU các rule animation (shorthand sẽ reset play-state): màn chào index tạm dừng đến khi bấm GHÉ VÔ */
-    '.tgc,.tgc *{animation-play-state:var(--tgc-ps,running)}' +
+    '.tgc,.tgc .tgc-hop,.tgc .tgc-svg *{animation-play-state:var(--tgc-ps,running)}' +
 
     /* ---- MÀN PHỦ CHUYỂN TRANG ---- */
-    '#pt-veil{--w:104px;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;display:grid;place-items:center;' +
+    '#pt-veil{--w:116px;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;display:grid;place-items:center;' +
       'background:radial-gradient(rgba(255,255,255,.16) 1.6px,transparent 1.9px) 0 0/16px 16px,' +
       'linear-gradient(178deg,#4774AE 0%,#5B87BF 26%,#9AC9CF 58%,#F3D7C6 82%,#EDA082 100%);' +
       'opacity:1;transition:opacity ' + FADE + 'ms ease}' +
@@ -64,12 +63,11 @@
     '#pt-veil.pt-bye{opacity:0;pointer-events:none}' +
     '.pt-stage{width:min(88vw,400px)}' +
     '.pt-lane{padding:0 calc(var(--w)/2)}' +
-    '.pt-run{position:relative;height:calc(var(--w)*.5553 + 50px)}' +
+    '.pt-run{position:relative;height:calc(var(--w)*.6 + 46px)}' +
     '.pt-go{position:absolute;left:0;bottom:-3px;width:0;height:0;will-change:transform;' +
       'animation:ptRun ' + DUR + 'ms ' + EASE + ' forwards}' +
     '.pt-pack{position:absolute;left:0;bottom:0;display:flex;flex-direction:column;align-items:center;' +
       '-webkit-transform:translateX(-50%);transform:translateX(-50%)}' +
-    '#pt-veil .tgc-in{box-shadow:0 0 0 3px #1D2B45,4px 5px 0 3px #1D2B45}' +
     /* loader #16: 12 tia nan hoa, sáng → tối dần quanh vòng */
     '.pt-spin{position:relative;width:32px;height:32px;margin-bottom:8px;' +
       'filter:drop-shadow(0 2px 0 rgba(29,43,69,.55));animation:tgcLift .56s cubic-bezier(.4,0,.6,1) infinite}' +
@@ -89,7 +87,7 @@
     '@keyframes ptSpoke{0%{opacity:1}100%{opacity:.15}}' +
 
     /* người dùng bật "giảm chuyển động": tắt nhún nhảy (màn phủ cũng không hiện) */
-    '@media (prefers-reduced-motion:reduce){.tgc-hop,.tgc-l,.tgc-r{animation:none!important}}';
+    '@media (prefers-reduced-motion:reduce){.tgc-hop,.tgc-svg *{animation:none!important}}';
 
   function addStyle() {
     if (d.getElementById('pt-style')) return;
@@ -148,14 +146,79 @@
   }, true);
 
   /* ============ Dựng màn phủ ============ */
-  function catHTML() {
-    var s = 'icon-192.png';
-    return '<span class="tgc"><span class="tgc-hop"><span class="tgc-in">' +
-      '<img class="tgc-b" src="' + s + '" alt="" draggable="false">' +
-      '<img class="tgc-l" src="' + s + '" alt="" draggable="false">' +
-      '<img class="tgc-r" src="' + s + '" alt="" draggable="false">' +
-      '</span></span></span>';
+  /* ---------- MÈO HẦU vẽ bằng SVG (comic: nét viền đậm, màu phẳng) ---------- */
+  var L = '#1D2B45';
+  function yflower(x, y, k) { /* hoa vàng nhiều cánh */
+    var r = 6.5 * k, p = 4.2 * k, o = '', v = [[-1, 0], [1, 0], [0, -1], [0, 1]], i;
+    for (i = 0; i < 4; i++)
+      o += '<circle cx="' + (x + v[i][0] * r) + '" cy="' + (y + v[i][1] * r) + '" r="' + p + '" fill="#FFD84D" stroke="' + L + '" stroke-width="2.4"/>';
+    return o + '<circle cx="' + x + '" cy="' + y + '" r="' + (r + .6 * k) + '" fill="#FFD84D" stroke="none"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + (1.8 * k) + '" fill="#F2A900" stroke="none"/>';
   }
+  function rose(x, y, r, c) { /* hoa hồng */
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" stroke-width="3"/>' +
+      '<path d="M' + (x - r * .45) + ' ' + y + 'Q' + x + ' ' + (y - r * .6) + ' ' + (x + r * .45) + ' ' + y +
+      'Q' + x + ' ' + (y + r * .45) + ' ' + (x - r * .1) + ' ' + (y + r * .1) + '" fill="none" stroke-width="2"/>';
+  }
+  function catSVG() {
+    return '<svg class="tgc-svg" viewBox="0 0 200 120" aria-hidden="true" focusable="false">' +
+      '<g stroke="' + L + '" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">' +
+      '<ellipse cx="100" cy="113" rx="40" ry="5" fill="rgba(29,43,69,.22)" stroke="none"/>' +
+      /* giày (chạy luân phiên) */
+      '<ellipse class="f1" cx="86" cy="108" rx="10" ry="5.5" fill="' + L + '"/>' +
+      '<ellipse class="f2" cx="114" cy="108" rx="10" ry="5.5" fill="' + L + '"/>' +
+      /* tai */
+      '<g class="eL"><path d="M66 36L62 10Q78 14 90 28Z" fill="#fff"/><path d="M69 31L67 19Q74 21 81 28Z" fill="#FFB8C8" stroke="none"/></g>' +
+      '<g class="eR"><path d="M134 36L138 10Q122 14 110 28Z" fill="#fff"/><path d="M131 31L133 19Q126 21 119 28Z" fill="#FFB8C8" stroke="none"/></g>' +
+      /* váy hầu + tạp dề + nơ */
+      '<path d="M74 76Q100 70 126 76L137 106Q100 113 63 106Z" fill="#2B3350"/>' +
+      '<path d="M86 78Q100 83 114 78L119 106Q100 111 81 106Z" fill="#fff" stroke-width="3"/>' +
+      '<path d="M100 82L89 75L89 89Z M100 82L111 75L111 89Z" fill="' + L + '" stroke-width="2.5"/>' +
+      '<circle cx="100" cy="82" r="3.4" fill="#fff" stroke-width="2"/>' +
+      /* tay trái cầm bó hồng + hoa vàng */
+      '<g class="al">' +
+        '<path d="M78 80Q66 82 58 89" fill="none" stroke-width="13"/><path d="M78 80Q66 82 58 89" fill="none" stroke="#2B3350" stroke-width="6.5"/>' +
+        '<ellipse cx="38" cy="98" rx="6" ry="3" fill="#4FB26A" transform="rotate(-25 38 98)" stroke-width="2.5"/>' +
+        rose(40, 82, 11, '#E8547A') + rose(27, 90, 8, '#FF8FA8') + rose(45, 69, 7.5, '#FFB3C6') +
+        '<circle cx="57" cy="89" r="6.5" fill="#fff" stroke-width="3"/>' +
+        yflower(22, 104, 1) + yflower(36, 106, 1) + yflower(50, 105, .9) +
+      '</g>' +
+      /* tay phải cầm hoa vàng */
+      '<g class="ar">' +
+        '<path d="M122 80Q134 82 142 89" fill="none" stroke-width="13"/><path d="M122 80Q134 82 142 89" fill="none" stroke="#2B3350" stroke-width="6.5"/>' +
+        yflower(160, 94, 1.05) + yflower(176, 102, 1) + yflower(190, 96, .9) + yflower(150, 104, .85) +
+        '<circle cx="143" cy="89" r="6.5" fill="#fff" stroke-width="3"/>' +
+      '</g>' +
+      /* đầu */
+      '<ellipse cx="100" cy="49" rx="38" ry="27" fill="#fff"/>' +
+      /* băng đô hầu gái */
+      '<path d="M69 36Q100 14 131 36Q100 27 69 36Z" fill="#fff" stroke-width="3"/>' +
+      '<circle cx="85" cy="25" r="4.2" fill="#fff" stroke-width="2.5"/><circle cx="100" cy="21.5" r="4.2" fill="#fff" stroke-width="2.5"/><circle cx="115" cy="25" r="4.2" fill="#fff" stroke-width="2.5"/>' +
+      /* mặt: mắt to tròn kiểu ngốc */
+      '<circle cx="84" cy="52" r="9.5" fill="' + L + '"/><circle cx="116" cy="52" r="9.5" fill="' + L + '"/>' +
+      '<circle cx="80.8" cy="48.6" r="3.2" fill="#fff" stroke="none"/><circle cx="112.8" cy="48.6" r="3.2" fill="#fff" stroke="none"/>' +
+      '<circle cx="87" cy="55" r="1.4" fill="#fff" stroke="none"/><circle cx="119" cy="55" r="1.4" fill="#fff" stroke="none"/>' +
+      '<ellipse cx="68" cy="61" rx="6" ry="3.4" fill="#FF9DB4" stroke="none" opacity=".6"/><ellipse cx="132" cy="61" rx="6" ry="3.4" fill="#FF9DB4" stroke="none" opacity=".6"/>' +
+      '<path d="M97 59L103 59L100 63Z" fill="#FF8FA8" stroke-width="1.8"/>' +
+      '<path d="M92 65Q96 69 100 65Q104 69 108 65" fill="none" stroke-width="2.4"/>' +
+      '</g>' +
+      /* vạch chuyển động trên đầu */
+      '<g class="ln" fill="none" stroke="' + L + '" stroke-width="2.6" stroke-linecap="round">' +
+        '<path d="M52 22Q60 8 76 5"/><path d="M48 31Q55 17 70 12"/><path d="M148 22Q140 8 124 5"/><path d="M152 31Q145 17 130 12"/>' +
+      '</g>' +
+      '</svg>';
+  }
+  function catHTML() { return '<span class="tgc"><span class="tgc-hop">' + catSVG() + '</span></span>'; }
+
+  /* điền mèo vào mọi chỗ đánh dấu data-tgc (màn chào index.html) */
+  function fillCats() {
+    try {
+      var n = d.querySelectorAll('[data-tgc]'), i;
+      for (i = 0; i < n.length; i++) if (!n[i].firstChild) n[i].innerHTML = '<span class="tgc-hop">' + catSVG() + '</span>';
+    } catch (e) {}
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', fillCats); else fillCats();
+
   function spokes() {
     var h = '';
     for (var k = 0; k < 12; k++) h += '<i style="--k:' + k + '"></i>';
