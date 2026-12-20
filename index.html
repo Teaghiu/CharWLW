@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
+<script src="page-transition.js?v=pt2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Select Character · TeaGhiu</title>
   <link rel="icon" type="image/jpeg" href="icon.jpg">
@@ -328,11 +329,16 @@ body.sky .sp-go{min-height:58px;padding:0 46px;border-radius:999px;background:#E
   box-shadow:0 16px 34px rgba(217,130,95,.48),inset 0 -4px 0 #D9825F}
 body.sky .sp-go:active{transform:translateY(2px) scale(.985)}
 .pc-sp-tag{margin:16px 0 0;font-size:11.5px;font-weight:900;letter-spacing:.2em;color:rgba(255,255,255,.82);text-transform:uppercase}
-body.sky .sp-bird{width:46px;height:46px;margin-bottom:6px;animation:spFly 1.6s linear forwards paused;filter:drop-shadow(0 6px 10px rgba(18,45,72,.35))}
-body.sky .sp-bird img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff;border:2px solid #fff}
 body.sky .sp-bar{height:10px;background:rgba(255,255,255,.5)}
 body.sky .sp-bar i{background:linear-gradient(90deg,#EDA082,#FFF3D8)}
-body.sky .sp-load{top:56%}
+body.sky .sp-load{top:56%;padding:0 17%;--w:92px;--tgc-ps:paused}
+body.sky.sp-loading .sp-load{--tgc-ps:running}
+/* mèo đứng trên đầu thanh, chạy cùng thanh 0→100% trong 1.6s (CSS mèo .tgc nằm trong page-transition.js) */
+body.sky .sp-track{position:relative}
+body.sky .sp-run{position:absolute;left:0;bottom:100%;width:0;height:0;margin-bottom:-4px;will-change:transform;
+  animation:spCatRun 1.6s linear forwards;animation-play-state:var(--tgc-ps,paused)}
+body.sky .sp-pack{position:absolute;left:0;bottom:0;-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+@keyframes spCatRun{from{transform:translateX(0)}to{transform:translateX(var(--trk,200px))}}
 
 /* ── THẺ NHÂN VẬT · ảnh làm NỀN TOÀN THẺ (không khung trắng) ──── */
 .sel-top{padding:2px 4px 0}
@@ -540,8 +546,16 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     </div>
 
     <div class="sp-load" aria-hidden="true">
-      <span class="sp-bird"><img src="icon-512.png" alt=""></span>
-      <div class="sp-bar"><i></i></div>
+      <div class="sp-track">
+        <div class="sp-run"><div class="sp-pack">
+          <span class="tgc"><span class="tgc-hop"><span class="tgc-in">
+            <img class="tgc-b" src="icon-512.png" alt="" draggable="false">
+            <img class="tgc-l" src="icon-512.png" alt="" draggable="false">
+            <img class="tgc-r" src="icon-512.png" alt="" draggable="false">
+          </span></span></span>
+        </div></div>
+        <div class="sp-bar"><i></i></div>
+      </div>
     </div>
   </div>
 
@@ -1408,6 +1422,7 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     if(seen()){ sp.style.display='none'; body.classList.remove('sp-open'); }
     else $('#splashGo').addEventListener('click',function(){
       if(body.classList.contains('sp-loading')) return;
+      try{ var tk=sp.querySelector('.sp-track'); if(tk) sp.style.setProperty('--trk',tk.offsetWidth+'px'); }catch(e){}
       body.classList.add('sp-loading');
       setTimeout(function(){ try{ sessionStorage.setItem('skySplash','1'); }catch(e){} closeSplash(); },1700);
     });
