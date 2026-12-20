@@ -1,7 +1,7 @@
 /* sw.js — TeaGhiu PWA · 12/10/2026
    Chiến lược: điều hướng (trang) = network-first để LUÔN thấy bản mới;
    ảnh/nhạc/css/js = cache nhanh (stale-while-revalidate) để mở app mượt & xem offline ảnh đã xem. */
-const CACHE = 'teaghiu-v2'; /* nâng v2 (12/2026): đẩy js mới (hòm thư/hộp cơm) vào app đã cài đặt ngay lần mở đầu */
+const CACHE = 'teaghiu-v3'; /* nâng v2 (12/2026): đẩy js mới (hòm thư/hộp cơm) vào app đã cài đặt ngay lần mở đầu */
 const CORE = ['./index.html', './thu-vien.html', './chars-data.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './style.css', './icon.jpg'];
 
 self.addEventListener('install', e => {

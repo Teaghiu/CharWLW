@@ -329,7 +329,8 @@ body.sky .sp-go{min-height:58px;padding:0 46px;border-radius:999px;background:#E
 body.sky .sp-go:active{transform:translateY(2px) scale(.985)}
 .pc-sp-tag{margin:16px 0 0;font-size:11.5px;font-weight:900;letter-spacing:.2em;color:rgba(255,255,255,.82);text-transform:uppercase}
 body.sky .sp-bird{width:46px;height:46px;margin-bottom:6px;animation:spFly 1.6s linear forwards paused;filter:drop-shadow(0 6px 10px rgba(18,45,72,.35))}
-body.sky .sp-bird img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff;border:2px solid #fff}
+body.sky .sp-bird img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff;border:2px solid #fff;animation:spHop .36s ease-in-out infinite alternate;transform-origin:50% 88%}
+@keyframes spHop{from{transform:scale(1.06,.9) rotate(-4deg) translateY(0)}to{transform:scale(.9,1.1) rotate(4deg) translateY(-7px)}}
 body.sky .sp-bar{height:10px;background:rgba(255,255,255,.5)}
 body.sky .sp-bar i{background:linear-gradient(90deg,#EDA082,#FFF3D8)}
 body.sky .sp-load{top:56%}
@@ -495,6 +496,7 @@ body.pc-night.sky .sk-sticky .chip.active{background:var(--pc-mint)!important;co
 body.sky .sk-sticky .chip{background:#FFFFFF!important;color:#4A6076!important;border-color:rgba(31,120,180,.20)!important}
 body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!important;border-color:#1F78B4!important}
 </style>
+<script src="page-transition.js"></script>
 </head>
 
 <body class="sky sp-open">
