@@ -59,7 +59,7 @@
     { title: "苦生恨", src: "kushenhen.mp3", sub: "Khổ Sinh Hận - Lưu Niên" },
     { title: "雨是神的烟花", src: "yushishendeyanhua.mp3", sub: "Mưa là pháo hoa của thần linh" },
     { title: "为你而来 (Came for You)", src: "wei-ni-er-lai.mp3", sub: "Vì người mà đến" },
-    { title: "一生的爱 × 爱如习惯 (Love Like a Habit)", src: "ai-ru-xiguan.mp3", sub: "Yêu như thói quen" },
+    { title: "别因一时冲动 (Not on Impulse)", src: "bie-yin-yishi.mp3", sub: "Xin đừng vì phút nhất thời" },
     { title: "曲终人散 (When the Music Ends)", src: "qu-zhong-ren-san.mp3", sub: "Nhạc tàn người cũng tan" }
   ];
 
