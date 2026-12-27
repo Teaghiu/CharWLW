@@ -1476,13 +1476,32 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
     var _ts = (String(tag || '').match(/#[^#]+/g) || []).slice(0, 2);
     return _ts.map(function(t){ return '<span class="tag-pill">' + esc(t.replace(/_+/g, ' ').trim()) + '</span>'; }).join('');
   }
+    /* ✅ FIX 27/12/2026: phân loại thể loại đúng như trang thư viện — hết mất char */
+  function __parseTags(t){ return (String(t||'').match(/#[^#]+/g) || []).map(function(x){ return x.trim(); }).filter(Boolean); }
+  function __norm(r){ return String(r||'').normalize('NFC').trim().replace(/^#+/,'').toLowerCase().replace(/[_\-]+/g,' ').replace(/\s+/g,' ').trim(); }
+  function __genre(it){
+    var m=false,a=false,o=false;
+    __parseTags(it.tag).forEach(function(t){
+      var n=__norm(t), c=n.replace(/\s+/g,''), w=n.split(' ').filter(Boolean);
+      if(c==='aob'||c==='abo'||c.endsWith('aob')||c.endsWith('abo'))o=true;
+      if(c==='alpha'||c==='beta'||c==='omega')o=true;
+      if(/^(alpha|beta|omega|[aboe])(x(alpha|beta|omega|[aboe]))+$/.test(c))o=true;
+      if((w[0]==='hiện'&&w[1]==='đại')||c.indexOf('hiệnđại')===0)m=true;
+      if([['cổ','trang'],['cổ','đại'],['tu','tiên'],['cung','đấu'],['tu','chân','tiên','hiệp']].some(function(p){
+        return p.every(function(x,i){return w[i]===x;})||c.indexOf(p.join(''))===0;
+      }))a=true;
+    });
+    var p='khác'; if(m&&!a)p='hiện đại'; else if(a&&!m)p='cổ trang';
+    return {primary:p, aob:o};
+  }
   var cur = 'all';
   function paint(){
     var q = (document.getElementById('pcSearch').value || '').trim().toLowerCase();
     var out = data.filter(function(it){
       var tag = (it.tag || '').toLowerCase();
       if (cur === 'req' && tag.indexOf('#req') === -1) return false;
-      if (cur.indexOf('genre:') === 0 && tag.indexOf('#' + cur.slice(6)) === -1) return false;
+            if (cur === 'genre:aob') { if (!__genre(it).aob) return false; }
+      else if (cur.indexOf('genre:') === 0) { if (__genre(it).primary !== cur.slice(6)) return false; }
       if (!q) return true;
       return (it.name || '').toLowerCase().indexOf(q) !== -1 || tag.indexOf(q) !== -1 || (it.summary || '').toLowerCase().indexOf(q) !== -1;
     });
