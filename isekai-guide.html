@@ -351,11 +351,18 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
       <p class="lede">Hướng dẫn từng bước để chuyển một cuộc trò chuyện đang chat dở sang link mới mà char không bị "quên chuyện cũ". Có 2 đường: bot đời cũ (<b>Legacy</b>) và bot có lưu trạng thái (<b>Stateful</b>) — xem Bước 0 để biết bot của bạn thuộc loại nào.</p>
 
       <div class="tldr">
-        <b>Tóm tắt 1 phút:</b> mỗi link chat trên AI Studio có giới hạn độ dài. Khi gần chạm giới hạn, bạn "chuyển sinh" — mang câu chuyện sang link mới để char tiếp tục đúng mạch thay vì bắt đầu lại. Có 2 đường:<br>
-        • <b>Legacy</b> (bot đời cũ, không có khối trạng thái): nhờ AI tóm tắt bằng chữ rồi dán sang link mới. Lần đầu 3 bước; từ lần 2 tách thành Bible + Snapshot (4 bước).<br>
-        • <b>Stateful</b> (bot có <code>[AG_STATE]</code>, ví dụ Ninh Chiếu Vi): dùng lệnh <code>[Lưu Trạng Thái]</code> và <code>[Khôi Phục - …]</code> để mang trạng thái truyện, thêm một bản Bible-lite cho sắc thái quan hệ (4 bước).<br>
-        Chưa biết bot thuộc loại nào? Làm Bước 0 bên dưới.
-      </div>
+<b>Tóm tắt 1 phút:</b> mỗi link chat trên AI Studio có giới hạn độ dài. Khi gần chạm
+giới hạn, bạn "chuyển sinh" — mang câu chuyện sang link mới để char tiếp tục đúng mạch
+thay vì bắt đầu lại. Có 2 đường:<br>
+• <b>Legacy</b> (bot đời cũ, không có khối trạng thái): nhờ AI tóm tắt bằng chữ rồi
+dán sang link mới. Lần đầu 3 bước; từ lần 2 tách thành Bible + Snapshot (4 bước).<br>
+• <b>Stateful</b> (bot có <code>[AG_STATE]</code>, ví dụ Ninh Chiếu Vi): dùng lệnh
+<code>[Lưu Trạng Thái]</code> và <code>[Khôi Phục - …]</code> để mang trạng thái
+truyện, thêm một bản Bible-lite cho sắc thái quan hệ (4 bước).<br>
+• <b>Chỉ muốn dọn gọn trong <i>cùng 1 link</i> (chưa đổi link)?</b> Dùng bộ <a
+href="commands.html#cmd-024-nen-ky-uc-hop-nhat" style="color:var(--accent-2);text-decoration:none;font-weight:600;">Nén Ký Ức (cmd-024 → 027)</a> thay vì Isekai.<br>
+Chưa biết bot thuộc loại nào? Làm Bước 0 bên dưới.
+</div>
     </section>
 
     <section class="block">
@@ -371,7 +378,10 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
         <div class="gterm"><dt>Legacy</dt><dd>Bot đời cũ: không có HUD hay khối trạng thái. Câu chuyện được mang sang link mới bằng bản tóm tắt chữ do bạn dán thủ công.</dd></div>
         <div class="gterm"><dt>Stateful</dt><dd>Bot đời mới có hệ lệnh lưu/khôi phục trạng thái (<code>[Lưu Trạng Thái]</code>, <code>[Khôi Phục - …]</code>). Cảnh, nhánh truyện, đồng hồ truyện đi qua snapshot thay vì tóm tắt chữ.</dd></div>
         <div class="gterm"><dt>AG_STATE</dt><dd>Khối trạng thái bot in ở cuối phản hồi (cùng HUD). Thấy khối này nghĩa là bot theo dõi trạng thái truyện, tức là Stateful.</dd></div>
-        <div class="gterm"><dt>STATE_SNAPSHOT_V2</dt><dd>Định dạng bản snapshot do <code>[Lưu Trạng Thái]</code> xuất ra (mở đầu bằng "SNAPSHOT TRẠNG THÁI"). Chỉ gồm điều đã xác nhận và được phép hiển thị; không chứa bí mật chưa lộ. Chỉ là bản mang theo, không chứng minh dữ liệu được lưu bền vững.</dd></div>
+        <div class="gterm"><dt>STATE_SNAPSHOT_V1</dt><dd>Định dạng bản snapshot do
+<code>[Lưu Trạng Thái]</code> xuất ra (mở đầu bằng "SNAPSHOT TRẠNG THÁI"). Chỉ
+gồm điều đã xác nhận và được phép hiển thị; không chứa bí mật chưa lộ. Chỉ là bản mang
+theo, không chứng minh dữ liệu được lưu bền vững.</dd></div>
         <div class="gterm"><dt>RELATIONSHIP_BIBLE_LITE</dt><dd>Bản Bible rút gọn cho bot Stateful: chỉ sắc thái quan hệ, xưng hô, giọng văn, cột mốc, lời hứa, NPC dài hạn. Không chứa cảnh, branch, clock hay bí mật vì snapshot đã lo phần đó.</dd></div>
       </dl>
     </section>
@@ -415,22 +425,33 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
       <h2>1️⃣ Lần đầu chuyển sinh <span class="badge">Legacy</span></h2>
       <p class="sub">Dùng khi đây là lần đầu tiên bạn chuyển link cho char này. Làm đúng theo thứ tự 3 bước.</p>
       <div class="steps">
-        <div class="step">
-          <h3>Trích xuất báo cáo đầy đủ</h3>
-          <p>Trong link đang chat (link cũ), dán lệnh này vào. AI sẽ xuất ra một bản báo cáo đầy đủ gồm 9 mục: tính cách, mối quan hệ, NPC, mốc thời gian, bối cảnh, bí mật, giọng văn...</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — Báo cáo trích xuất lore thủ công (Bước 1 · Lần đầu)</a>
-        </div>
-        <div class="step">
-          <h3>Bổ sung nếu báo cáo còn thiếu <span style="color:var(--muted-2);font-weight:500;">(tùy chọn)</span></h3>
-          <p>Nếu đọc lại thấy báo cáo Bước 1 còn sơ sài, thiếu chi tiết ở mục nào đó — dán lệnh này để AI bổ sung thêm, không cần làm lại từ đầu.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — OOC bổ sung tóm tắt (Bước 2 · Lần đầu, nếu cần)</a>
-        </div>
-        <div class="step">
-          <h3>Setup ở link mới</h3>
-          <p>Mở link/chat mới cho cùng char đó. Dán lệnh này, rồi dán toàn bộ báo cáo từ Bước 1 (đã bổ sung nếu có Bước 2) vào chỗ được đánh dấu. AI sẽ xác nhận lại 3 điểm chính trước khi tiếp tục truyện.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — OOC setup chat mới (Bước 3 · Lần đầu)</a>
-        </div>
-      </div>
+<div class="step">
+<h3>Trích xuất báo cáo đầy đủ</h3>
+<p>Trong link đang chat (link cũ), dán lệnh này vào. AI sẽ xuất ra báo cáo <b>10 mục
+(A–J)</b>: tính cách, <code>{{user}}</code> &amp; vùng cấm, quan hệ + xưng hô 2 chiều +
+sự thật âm tính, NPC (kể cả đã chết/rời đi), dòng thời gian, điểm nối T+1 nguyên văn, vật
+phẩm, bí mật đã lộ trên màn hình, OOC dài hạn và đoạn văn mẫu.</p>
+<a class="cmdref" href="commands.html#cmd-017a-cap-a-bao-cao">📋 Isekai — Báo
+cáo trích xuất lore thủ công (Bước 1 · Lần đầu)</a>
+</div>
+<div class="step">
+<h3>Bổ sung nếu báo cáo còn thiếu <span style="color:var(--muted-2);font-weight:500;">(tùy chọn)</span></h3>
+<p>Nếu đọc lại thấy báo cáo Bước 1 còn sơ sài, thiếu chi tiết — dán lệnh này để AI
+bổ sung thêm, không cần làm lại từ đầu. (Thẻ có tag <b>Cả hai</b>, dùng được cho cả
+Bible-lite bên Stateful.)</p>
+<a class="cmdref" href="commands.html#cmd-017b-cap-b-ooc">📋 Isekai — OOC bổ
+sung tóm tắt (Bước 2 · Lần đầu, nếu cần)</a>
+</div>
+<div class="step">
+<h3>Setup ở link mới (Mode A hoặc Mode B)</h3>
+<p>Mở link/chat mới cho cùng char đó, dán lệnh này cùng báo cáo từ Bước 1 (đã bổ
+sung nếu có Bước 2). <b>Mode A:</b> chưa kèm hành động mới → AI xác nhận 4 điểm rồi
+dừng chờ. <b>Mode B:</b> kèm hành động mới / "Tiếp tục" → xác nhận 1 dòng rồi nối
+thẳng truyện từ mục F, không xả hồi tưởng.</p>
+<a class="cmdref" href="commands.html#cmd-017c-cach2-ooc-setup">📋 Isekai —
+OOC setup chat mới (Bước 3 · Lần đầu)</a>
+</div>
+</div>
 
       <div class="sample bible" style="margin-top:20px;">
         <div class="sample-head">📄 VÍ DỤ — một phần báo cáo Bước 1 đã điền</div>
@@ -452,51 +473,62 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
       <p class="sub">Đừng dán chồng nhiều báo cáo 9-mục vào link mới — sẽ quá dài và làm nhiễu AI. Thay vào đó, tách thông tin thành 2 lớp và chỉ cập nhật lớp hay đổi.</p>
 
       <div class="tier-compare">
-        <div class="tier-card bible">
-          <h4>📖 RELATIONSHIP_BIBLE — giữ nguyên phần lớn</h4>
-          <ul>
-            <li>Tính cách gốc & đặc điểm cốt lõi</li>
-            <li>Giọng văn, thói quen hành vi</li>
-            <li>Cột mốc quan hệ lớn</li>
-            <li>Bí mật cốt lõi</li>
-            <li>NPC quan trọng dài hạn</li>
-            <li>Lời hứa chưa hoàn thành</li>
-          </ul>
-        </div>
-        <div class="tier-card snapshot">
-          <h4>🎬 ARC_SNAPSHOT — thay mới hoàn toàn</h4>
-          <ul>
-            <li>Địa điểm & thời gian hiện tại</li>
-            <li>Xung đột đang mở của cảnh gần nhất</li>
-            <li>Tâm trạng, trạng thái tức thời</li>
-            <li>NPC riêng của nhánh này</li>
-            <li>Cảnh cuối cùng trước khi dừng</li>
-          </ul>
-        </div>
-      </div>
+<div class="tier-card bible">
+<h4>📖 RELATIONSHIP_BIBLE (A–H) — giữ ổn định</h4>
+<ul>
+<li>Tính cách &amp; dấu ấn riêng từng nhân vật (kể cả <code>[PHÁI SINH]</code>)</li>
+<li>Hồ sơ nền <code>{{user}}</code> &amp; vùng cấm tuyệt đối</li>
+<li>Xưng hô 2 chiều, ngôi kể, thoại &amp; đoạn văn mẫu</li>
+<li>Cột mốc lớn &amp; sự thật âm tính (điều chưa xảy ra)</li>
+<li>Ranh giới hiểu biết / bí mật đã lộ trên màn hình</li>
+<li>NPC dài hạn, vật phẩm cốt lõi, đã chết/rời đi</li>
+<li>Lời hứa chưa xong &amp; OOC / hotfix dài hạn</li>
+</ul>
+</div>
+<div class="tier-card snapshot">
+<h4>🎬 ARC_SNAPSHOT (1–5) — thay mới hoàn toàn</h4>
+<ul>
+<li>Địa điểm &amp; thời gian hiện tại (hoặc phương tiện đang đi)</li>
+<li>Trạng thái tức thời của <code>{{char}}</code> &amp; <code>{{user}}</code></li>
+<li>Xung đột đang mở &amp; NPC riêng của nhánh này</li>
+<li>Dấu vết vật lý xuyên lượt (vết bầm, mùi bám áo, đồ mượn…)</li>
+<li>Lượt chờ &amp; 2–4 dòng cảnh cuối nguyên văn</li>
+</ul>
+</div>
+</div>
 
       <div class="steps" style="margin-top:24px;">
-        <div class="step">
-          <h3>Tách báo cáo cũ thành Bible + Snapshot <span style="color:var(--muted-2);font-weight:500;">(chỉ làm 1 lần duy nhất, ngay trước lần chuyển sinh thứ 2)</span></h3>
-          <p>Dán báo cáo đầy đủ từ lần chuyển sinh đầu tiên vào lệnh này. AI sẽ tự phân loại và xuất ra 2 khối riêng: Bible và Snapshot. Lưu lại cả hai — Bible là bản bạn sẽ dùng lâu dài.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — Tách Bible + Snapshot (Bước 0 · Chuẩn bị cho Lần 2)</a>
-        </div>
-        <div class="step">
-          <h3>Cập nhật Bible</h3>
-          <p>Trước khi rời link cũ, dán Bible hiện có vào lệnh này. AI chỉ sửa những mục thực sự thay đổi, giữ nguyên phần còn lại — không viết lại từ đầu.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — Cập nhật RELATIONSHIP_BIBLE (Lần 2 trở đi · Living Document)</a>
-        </div>
-        <div class="step">
-          <h3>Tạo Snapshot mới</h3>
-          <p>Cũng trong link cũ, dán lệnh này để lấy bản Snapshot ngắn gọn của cảnh hiện tại. Snapshot mới sẽ thay thế hoàn toàn snapshot lần trước — không cần giữ bản cũ.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — Tạo ARC_SNAPSHOT mới (Lần 2 trở đi)</a>
-        </div>
-        <div class="step">
-          <h3>Setup ở link mới</h3>
-          <p>Mở link mới. Dán lệnh này, rồi dán Bible (đã cập nhật) + Snapshot (vừa tạo) vào 2 chỗ được đánh dấu. Dù chuyển sinh bao nhiêu lần, bạn luôn chỉ dán đúng 2 khối này — không tăng dần theo số lần.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — OOC setup chat mới (Lần 2 trở đi · Two-Tier)</a>
-        </div>
-      </div>
+<div class="step">
+<h3>Tách báo cáo cũ thành Bible + Snapshot <span style="color:var(--muted-2);font-weight:500;">(chỉ làm 1 lần, trước lần chuyển sinh thứ 2)</span></h3>
+<p>Dán báo cáo đầy đủ (A–J) từ lần chuyển sinh đầu tiên vào lệnh này. AI sẽ phân
+loại trọn vẹn sang 2 khối: Bible (A–H) và Snapshot (1–5) mà không làm rơi thông tin
+<code>{{user}}</code>, vật phẩm hay mẫu văn.</p>
+<a class="cmdref" href="commands.html#cmd-017d-buoc0-tach-bible-snapshot">📋
+Isekai — Tách Bible + Snapshot (Bước 0 · Chuẩn bị cho Lần 2)</a>
+</div>
+<div class="step">
+<h3>Cập nhật Bible</h3>
+<p>Trước khi rời link cũ, dán Bible (A–H) hiện có vào lệnh này. AI chỉ sửa mục thực
+sự đổi, giữ nguyên phần còn lại và giữ 1 dòng nhân quả khi khép xung đột quan trọng.</p>
+<a class="cmdref" href="commands.html#cmd-017e-cap-nhat-bible">📋 Isekai — Cập
+nhật RELATIONSHIP_BIBLE (Lần 2 trở đi · Living Document)</a>
+</div>
+<div class="step">
+<h3>Tạo Snapshot mới</h3>
+<p>Cũng trong link cũ, dán lệnh này để lấy ARC_SNAPSHOT (1–5) mới nhất. Bản
+mới thay thế hoàn toàn snapshot cũ — không cần giữ lại bản cũ.</p>
+<a class="cmdref" href="commands.html#cmd-017f-tao-snapshot">📋 Isekai — Tạo
+ARC_SNAPSHOT mới (Lần 2 trở đi)</a>
+</div>
+<div class="step">
+<h3>Setup ở link mới (Mode A hoặc Mode B)</h3>
+<p>Mở link mới, dán lệnh này kèm Bible (A–H) + Snapshot (1–5). <b>Mode A:</b>
+chỉ dán 2 khối → xác nhận 4 điểm &amp; dừng chờ. <b>Mode B:</b> kèm hành động mới /
+"Tiếp tục" → xác nhận 1 dòng rồi nối thẳng từ Snapshot mục 5.</p>
+<a class="cmdref" href="commands.html#cmd-017g-setup-lan2">📋 Isekai — OOC
+setup chat mới (Lần 2 trở đi · Two-Tier)</a>
+</div>
+</div>
 
       <div class="sample bible">
         <div class="sample-head">📖 VÍ DỤ — RELATIONSHIP_BIBLE điền sẵn</div>
@@ -523,57 +555,84 @@ B. Giọng văn: ngắn, ít cảm xúc bề mặt, hay dùng ẩn dụ về mư
       <p class="sub">Trạng thái truyện (cảnh, nhánh, đồng hồ…) đi qua snapshot; sắc thái quan hệ đi qua Bible-lite. Làm đúng thứ tự 4 bước.</p>
 
       <div class="alert">
-        <b>📌 Lệnh trong ngoặc vuông phải gửi riêng, nguyên tin nhắn.</b>
-        <p><code>[Lưu Trạng Thái]</code> và <code>[Khôi Phục - …]</code> phải là toàn bộ nội dung của một tin nhắn: không dán chung với chữ khác, không thêm lời chào, không kèm Bible-lite. Nếu lẫn với chữ khác, bot có thể coi đó là câu thoại thường thay vì lệnh.</p>
-      </div>
-
-      <div class="steps" style="margin-top:20px;">
-        <div class="step">
-          <h3>Lưu trạng thái <span style="color:var(--muted-2);font-weight:500;">(ở link cũ)</span></h3>
-          <p>Gửi riêng đúng lệnh <code>[Lưu Trạng Thái]</code>. Bot trả về khối "SNAPSHOT TRẠNG THÁI". Sao chép nguyên cả khối và giữ lại. Bước này chỉ xuất bản ghi, không làm đổi truyện.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai · Stateful — Lưu trạng thái (Bước 1)</a>
-        </div>
-        <div class="step">
-          <h3>Xuất hoặc cập nhật Bible-lite <span style="color:var(--muted-2);font-weight:500;">(cũng ở link cũ)</span></h3>
-          <p>Lần đầu: dùng lệnh Xuất. Từ lần 2: dán Bible-lite đang có vào lệnh Cập nhật, bot chỉ sửa mục đã đổi. Nếu bản xuất còn thiếu tình tiết, dùng lệnh "Bổ sung tóm tắt" (thẻ Legacy có tag "Cả hai").</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai · Stateful — Xuất Bible-lite (Bước 2 · Lần đầu)</a>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai · Stateful — Cập nhật Bible-lite (Lần 2+)</a>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai — OOC bổ sung tóm tắt (Bước 2 · Lần đầu, nếu cần)</a>
-        </div>
-        <div class="step">
-          <h3>Khôi phục ở link mới <span style="color:var(--muted-2);font-weight:500;">(gửi một mình)</span></h3>
-          <p>Mở link mới với cùng bot. Thay chữ <code>ĐẶT SNAPSHOT Ở ĐÂY</code> bằng toàn bộ snapshot, giữ ngoặc vuông, không dùng ngoặc nhọn, rồi gửi như một tin riêng. Bot sẽ báo cáo phần nhận, phần bị loại hoặc xung đột, phần còn thiếu. Đợi báo cáo xong mới sang bước 4.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai · Stateful — Khôi phục trạng thái ở link mới</a>
-        </div>
-        <div class="step">
-          <h3>Nạp Bible-lite <span style="color:var(--muted-2);font-weight:500;">(tin nhắn thứ hai)</span></h3>
-          <p>Sau khi bot báo cáo khôi phục, gửi lệnh này như tin THỨ HAI và dán Bible-lite vào chỗ đánh dấu. Bot xác nhận 3 điểm rồi tiếp tục từ cảnh trong snapshot, không chạy lại Opening hay đặt lại trạng thái đầu truyện.</p>
-          <a class="cmdref" href="commands.html#cat=isekai">📋 Isekai · Stateful — OOC nạp Bible-lite (Bước sau [Khôi Phục])</a>
-        </div>
-      </div>
-
-      <div class="sample-pair">
-        <div class="sample bible">
-          <div class="sample-head">📖 VÍ DỤ — Bible-lite điền sẵn</div>
-          <pre>1. Sắc thái & xưng hô: tin tưởng nhưng còn dè dặt; {{char}} gọi {{user}} là "cậu"
-2. Giọng văn: "Đi đi. Tôi ở đây." / "Đừng nhìn tôi như thế."
-   Hay ngừng giữa câu, ít dùng từ cảm thán
-3. Cột mốc: đã cứu {{user}} ở chương 3 → quan hệ từ xa lạ sang tin tưởng
-4. Lời hứa chưa xong: sẽ kể cho {{user}} nghe về quá khứ của mình
-5. NPC dài hạn: bà chủ quán (người {{user}} đã gặp), quen biết {{char}} từ lâu</pre>
-        </div>
-        <div class="sample snapshot">
-          <div class="sample-head">🎬 VÍ DỤ — Snapshot (rút gọn)</div>
-          <pre>=== SNAPSHOT TRẠNG THÁI ===
-FORMAT_VERSION: STATE_SNAPSHOT_V2
+<b>📌 Lệnh trong ngoặc vuông phải gửi riêng, nguyên tin nhắn.</b>
+<p><code>[Lưu Trạng Thái]</code> và <code>[Khôi Phục - …]</code> phải là toàn bộ
+nội dung của một tin nhắn: không dán chung với chữ khác, không thêm lời chào, không kèm
+Bible-lite.<br>
+• <b>Chú ý chế độ (<code>P4 / P6</code>):</b> <code>[Khôi Phục - …]</code> chỉ chạy ở trạng
+thái <code>STORY</code> (có điều kiện) hoặc <code>STORY_UNVERIFIED</code> —
+nếu đang ở <code>FREE</code>, <code>POST_ENDING</code> hay <code>SANDBOX</code>, hãy thoát về <code>STORY</code> trước.<br>
+• <b>Nếu bot bật lịch (`P5A`):</b> sau khi khôi phục, nếu snapshot thiếu
+<code>CAL_LEDGER</code> thì chạy riêng thêm <code>[Lịch: Khôi Phục - {text}]</code>
+để đồng bộ các mốc lịch đã bắn/hoãn/hết hạn.</p>
+</div>
+<div class="steps" style="margin-top:20px;">
+<div class="step">
+<h3>Lưu trạng thái <span style="color:var(--muted-2);font-weight:500;">(ở link cũ)</span></h3>
+<p>Gửi riêng đúng lệnh <code>[Lưu Trạng Thái]</code>. Bot trả về khối
+"SNAPSHOT TRẠNG THÁI" (<code>STATE_SNAPSHOT_V1</code>). Sao chép nguyên cả
+khối và giữ lại. Bước này chỉ xuất bản ghi, không làm đổi truyện.</p>
+<a class="cmdref" href="commands.html#cmd-017h-state-luu">📋 Isekai · Stateful —
+Lưu trạng thái (Bước 1)</a>
+</div>
+<div class="step">
+<h3>Xuất hoặc cập nhật Bible-lite <span style="color:var(--muted-2);font-weight:500;">(cũng ở link cũ)</span></h3>
+<p>Lần đầu: dùng lệnh Xuất (7 mục: xưng hô 2 chiều, dấu ấn NP/<code>[PHÁI
+SINH]</code>, giọng &amp; đoạn văn mẫu, cột mốc + sự thật âm tính, lời hứa &amp; OOC
+dài hạn, NPC/đã chết, kỷ vật). Từ lần 2: dán Bible-lite đang có vào lệnh Cập nhật. Nếu còn
+thiếu ý, dùng thêm "OOC bổ sung tóm tắt" (tag <b>Cả hai</b>).</p>
+<a class="cmdref" href="commands.html#cmd-017i-bible-lite-xuat">📋 Isekai ·
+Stateful — Xuất Bible-lite (Bước 2 · Lần đầu)</a>
+<a class="cmdref" href="commands.html#cmd-017j-bible-lite-cap-nhat">📋 Isekai ·
+Stateful — Cập nhật Bible-lite (Lần 2+)</a>
+<a class="cmdref" href="commands.html#cmd-017b-cap-b-ooc">📋 Isekai — OOC bổ
+sung tóm tắt (Bước 2 · Lần đầu, nếu cần)</a>
+</div>
+<div class="step">
+<h3>Khôi phục ở link mới <span style="color:var(--muted-2);font-weight:500;">(gửi
+một mình)</span></h3>
+<p>Mở link mới với cùng bot. Thay chữ <code>ĐẶT SNAPSHOT Ở ĐÂY</code>
+bằng toàn bộ snapshot, giữ ngoặc vuông, không dùng ngoặc nhọn, rồi gửi như một tin riêng.
+Đợi báo cáo khôi phục xong mới sang bước 4. (Nếu bot dùng <code>P5A</code> và thiếu
+<code>CAL_LEDGER</code>, gửi thêm 1 tin riêng <code>[Lịch: Khôi Phục - …]</code>
+trước bước 4.)</p>
+<a class="cmdref" href="commands.html#cmd-017k-state-khoi-phuc">📋 Isekai ·
+Stateful — Khôi phục trạng thái ở link mới</a>
+</div>
+<div class="step">
+<h3>Nạp Bible-lite <span style="color:var(--muted-2);font-weight:500;">(tin thứ hai —
+Mode A hoặc Mode B)</span></h3>
+<p>Dán Bible-lite vào chỗ đánh dấu. <b>Mode A:</b> chưa kèm hành động mới →
+trả CLEAN OUTPUT xác nhận 4 điểm &amp; dừng chờ. <b>Mode B:</b> kèm hành động
+mới / "Tiếp tục" → xác nhận 1 dòng rồi xuất thẳng lượt RP đầy đủ (Header / Prose / User
+Header / <code>AG_STATE</code>).</p>
+<a class="cmdref" href="commands.html#cmd-017l-ooc-nap-bible-lite">📋 Isekai ·
+Stateful — OOC nạp Bible-lite (Bước sau [Khôi Phục])</a>
+</div>
+</div>
+<div class="sample-pair">
+<div class="sample bible">
+<div class="sample-head">📖 VÍ DỤ — Bible-lite điền sẵn (rút gọn)</div>
+<pre>1. Quan hệ &amp; xưng hô: tin tưởng nhưng còn dè dặt;
+{{char}} → {{user}}: "tôi – cậu" | {{user}} → {{char}}: "tôi – anh"
+3. Giọng văn: "Đi đi. Tôi ở đây." / "Đừng nhìn tôi như thế."
+(+ 1 đoạn văn mẫu nguyên văn 120–180 từ)
+4. Cột mốc: đã cứu {{user}} ở chương 3 → xa lạ sang tin tưởng
+Sự thật âm tính: chưa từng hôn, chưa kể hết quá khứ
+5. Lời hứa &amp; OOC: sẽ kể chuyện cũ; giữ anti-echo</pre>
+</div>
+<div class="sample snapshot">
+<div class="sample-head">🎬 VÍ DỤ — Snapshot (rút gọn)</div>
+<pre>=== SNAPSHOT TRẠNG THÁI ===
+FORMAT_VERSION: STATE_SNAPSHOT_V1
 VERIFICATION: PARTIAL
 SNAPSHOT_SCOPE: PORTABLE_USER_VISIBLE
 CURRENT_SCENE: căn phòng nhỏ sau trận chiến;
-  {{char}} và {{user}} đang ở cùng nhau
+{{char}} và {{user}} đang ở cùng nhau
 BRANCH: NONE
 HIDDEN_GM_TRUTH: EXCLUDED</pre>
-        </div>
-      </div>
+</div>
+</div>
     </section>
       </div><!-- /panel-stateful -->
     </div><!-- /paths -->
@@ -583,24 +642,39 @@ HIDDEN_GM_TRUTH: EXCLUDED</pre>
       <p class="sub">Bấm vào tên lệnh để mở đúng mục Isekai trong Thư viện Lệnh và sao chép.</p>
       <div class="tablewrap">
       <table class="cmdtable">
-        <thead><tr><th>Bước</th><th>Tên lệnh</th><th>Dùng khi nào</th></tr></thead>
-        <tbody>
-          <tr class="rowgroup"><td colspan="3">Legacy — bot đời cũ (7 lệnh)</td></tr>
-          <tr><td>Lần đầu · 1</td><td><a href="commands.html#cat=isekai"><b>Báo cáo trích xuất lore thủ công</b></a></td><td>Ở link cũ, ngay trước khi chuyển sinh</td></tr>
-          <tr><td>Lần đầu · 2</td><td><a href="commands.html#cat=isekai"><b>OOC bổ sung tóm tắt</b></a></td><td>Chỉ khi bản xuất còn thiếu (dùng được cả cho Bible-lite)</td></tr>
-          <tr><td>Lần đầu · 3</td><td><a href="commands.html#cat=isekai"><b>OOC setup chat mới</b></a></td><td>Ở link mới, dán kèm báo cáo</td></tr>
-          <tr><td>Lần 2+ · 0</td><td><a href="commands.html#cat=isekai"><b>Tách Bible + Snapshot</b></a></td><td>Chỉ 1 lần duy nhất, trước lần chuyển sinh thứ 2</td></tr>
-          <tr><td>Lần 2+ · Bible</td><td><a href="commands.html#cat=isekai"><b>Cập nhật RELATIONSHIP_BIBLE</b></a></td><td>Ở link cũ, ngay trước khi chuyển sinh</td></tr>
-          <tr><td>Lần 2+ · Snapshot</td><td><a href="commands.html#cat=isekai"><b>Tạo ARC_SNAPSHOT mới</b></a></td><td>Ở link cũ, cùng lúc với cập nhật Bible</td></tr>
-          <tr><td>Lần 2+ · Setup</td><td><a href="commands.html#cat=isekai"><b>OOC setup chat mới (Two-Tier)</b></a></td><td>Ở link mới, dán Bible + Snapshot</td></tr>
-          <tr class="rowgroup"><td colspan="3">Stateful — bot có lưu trạng thái (5 lệnh)</td></tr>
-          <tr><td>Bước 1</td><td><a href="commands.html#cat=isekai"><b>Lưu trạng thái</b></a></td><td>Ở link cũ, gửi riêng một tin</td></tr>
-          <tr><td>Bước 2 · Lần đầu</td><td><a href="commands.html#cat=isekai"><b>Xuất Bible-lite</b></a></td><td>Ở link cũ, lần chuyển sinh đầu</td></tr>
-          <tr><td>Bước 2 · Lần 2+</td><td><a href="commands.html#cat=isekai"><b>Cập nhật Bible-lite</b></a></td><td>Ở link cũ, dán Bible-lite hiện có</td></tr>
-          <tr><td>Bước 3</td><td><a href="commands.html#cat=isekai"><b>Khôi phục trạng thái ở link mới</b></a></td><td>Ở link mới, gửi riêng kèm snapshot</td></tr>
-          <tr><td>Bước 4</td><td><a href="commands.html#cat=isekai"><b>OOC nạp Bible-lite</b></a></td><td>Tin thứ hai, sau khi bot báo cáo khôi phục</td></tr>
-        </tbody>
-      </table>
+<thead><tr><th>Bước</th><th>Tên lệnh</th><th>Dùng khi nào</th></tr></thead>
+<tbody>
+<tr class="rowgroup"><td colspan="3">Legacy — bot đời cũ (7 lệnh)</td></tr>
+<tr><td>Lần đầu · 1</td><td><a href="commands.html#cmd-017a-cap-a-bao-cao"><b>Báo cáo trích xuất lore thủ công (A–J)</b></a></td><td>Ở link cũ, ngay trước khi
+chuyển sinh</td></tr>
+<tr><td>Lần đầu · 2</td><td><a href="commands.html#cmd-017b-cap-b-ooc"><b>OOC bổ sung tóm tắt</b></a></td><td>Chỉ khi bản xuất còn thiếu (tag <b>Cả
+hai</b> — dùng được cả cho Bible-lite)</td></tr>
+<tr><td>Lần đầu · 3</td><td><a href="commands.html#cmd-017c-cach2-ooc-setup"><b>OOC setup chat mới (Mode A/B)</b></a></td><td>Ở link mới, dán kèm báo
+cáo</td></tr>
+<tr><td>Lần 2+ · 0</td><td><a href="commands.html#cmd-017d-buoc0-tach-bible-snapshot"><b>Tách Bible (A–H) + Snapshot (1–5)</b></a></td><td>Chỉ 1 lần duy nhất,
+trước lần chuyển sinh thứ 2</td></tr>
+<tr><td>Lần 2+ · Bible</td><td><a href="commands.html#cmd-017e-cap-nhat-bible"><b>Cập nhật RELATIONSHIP_BIBLE</b></a></td><td>Ở link cũ, ngay trước khi
+chuyển sinh</td></tr>
+<tr><td>Lần 2+ · Snapshot</td><td><a href="commands.html#cmd-017f-tao-snapshot"><b>Tạo ARC_SNAPSHOT mới</b></a></td><td>Ở link cũ, cùng lúc với cập
+nhật Bible</td></tr>
+<tr><td>Lần 2+ · Setup</td><td><a href="commands.html#cmd-017g-setup-lan2"><b>OOC setup chat mới (Two-Tier · Mode A/B)</b></a></td><td>Ở link mới, dán
+Bible + Snapshot</td></tr>
+<tr class="rowgroup"><td colspan="3">Stateful — bot có lưu trạng thái (5 lệnh ·
+STATE_SNAPSHOT_V1)</td></tr>
+<tr><td>Bước 1</td><td><a href="commands.html#cmd-017h-state-luu"><b>Lưu
+trạng thái</b></a></td><td>Ở link cũ, gửi riêng một tin</td></tr>
+<tr><td>Bước 2 · Lần đầu</td><td><a href="commands.html#cmd-017i-bible-lite-xuat"><b>Xuất Bible-lite (7 mục)</b></a></td><td>Ở link cũ, lần chuyển sinh đầu</td></tr>
+<tr><td>Bước 2 · Lần 2+</td><td><a href="commands.html#cmd-017j-bible-lite-cap-nhat"><b>Cập nhật Bible-lite</b></a></td><td>Ở link cũ, dán Bible-lite hiện có</td></tr>
+<tr><td>Bước 3</td><td><a href="commands.html#cmd-017k-state-khoi-phuc"><b>Khôi phục trạng thái ở link mới</b></a></td><td>Ở link mới, gửi riêng kèm
+snapshot (trong <code>STORY / STORY_UNVERIFIED</code>)</td></tr>
+<tr><td>Bước 4</td><td><a href="commands.html#cmd-017l-ooc-nap-bible-lite"><b>OOC nạp Bible-lite (Mode A/B)</b></a></td><td>Tin thứ hai, sau khi bot báo cáo
+khôi phục</td></tr>
+<tr class="rowgroup"><td colspan="3">Tham khảo thêm — dọn gọn trong cùng 1 link
+(không đổi link)</td></tr>
+<tr><td>Nội bộ link</td><td><a href="commands.html#cmd-024-nen-ky-uc-hop-nhat"><b>Bộ Nén Ký Ức (cmd-024 → 027)</b></a></td><td>Nén, rà soát &amp; nối nhịp
+ngay trong cùng phiên chat</td></tr>
+</tbody>
+</table>
       </div>
       <div class="cta-row">
         <a class="btn primary" href="commands.html#cat=isekai">🌀 Mở mục lệnh Isekai</a>
