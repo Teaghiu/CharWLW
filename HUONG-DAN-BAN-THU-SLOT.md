@@ -1,48 +1,51 @@
-# 🐱 BẢN THỬ — Slot REQ "Mèo gom xu"
+# 🐱 MÈO GOM XU — ĐÃ GHÉP VÀO req.html THẬT
 
-## Hiểu yêu cầu của bạn (đối chiếu lại)
+Bản test bạn duyệt giờ đã nằm trong **req.html thật** (lấy từ bản live trên main hiện hành —
+giữ nguyên theme xanh mới, `page-transition.js?v=pt3`, music player, chrome.js — không mất gì).
 
-| Bạn nói | Bản test làm gì |
+## Làm gì có gì (đúng mockup đã duyệt)
+
+- Màn "Tạm đóng nhận yêu cầu": **ảnh cũ → MÈO SVG gặm xu + nền chạy** (không GIF)
+- **Bấm vào mèo** → popup *"Tháng này đã hết lượt. Liệu bạn có muốn thêm 1 slot?"* — nút **Để sau / ＋ Tôi muốn thêm**
+- Mỗi thiết bị **1 lượt muốn/tháng** (vé máy `cmt_device` — vẫn không cần tài khoản)
+- Càng nhiều lượt muốn → mèo ngậm: **1 xu → vài xu → tiền giấy → cuộn tiền nhỏ** + tung xu khi lên mức
+- **#ADMIN** (mật khẩu quản trị **hiện có** của `req.html#admin`) thấy hàng mới:
+  `🐾 Lượt muốn thêm slot tháng này: 7` — **số trần trụi XX, không XX/XX**
+- Nút **"＋ Mở thêm 1 slot tháng này"** vẫn là quyền riêng của ADMIN (như cũ)
+- Trang **tự cập nhật mỗi 20 giây** — ADMIN mở slot xong, mọi người thấy form mở lại không cần tải lại
+- SQL chưa chạy? Trang vẫn sống bình thường — nút "muốn thêm" sẽ báo *"chưa bật trên máy chủ"* một cách thân thiện
+
+## 🚀 2 BƯỚC BẬT TÍNH NĂNG
+
+### Bước 1 — Chạy SQL (1 lần duy nhất)
+Supabase → **SQL Editor** → dán nguyên file **`req-slot-supabase.sql`** → **Run**.
+*(File này không có dòng mật khẩu — chỉ tạo bảng `req_wish` + 2 hàm đếm/cộng + bật realtime.)*
+
+### Bước 2 — Upload 2 file lên `main`
+| File | Ghi chú |
 |---|---|
-| Thay khung bánh răng bằng hoạt ảnh mèo | Mèo SVG + CSS (không GIF): **gặm đồng xu, rung nhẹ khi xuất hiện, nền sọc + vết chân chạy liên tục**, lấp lánh ✨ |
-| Bấm vào hiện bảng "Tháng này đã hết lượt. Liệu bạn có muốn thêm 1 slot?" | Bấm mèo → popup đúng chữ mockup, 2 nút **Để sau / ＋ Tôi muốn thêm** |
-| Số lượng là XX, không XX/XX | #ADMIN hiển thị **số trần trụi** (VD: `7`) — không bao giờ `7 / 1` |
-| Chỉ #ADMIN xem được tổng + mở slot | Tổng lượt muốn **chỉ hiện ở #ADMIN**; bên người dùng không hiện số |
-| Mở slot xong tự cập nhật cho mọi người | Bấm "Mở thêm slot" → tab khác đổi trạng thái **ngay, không tải lại** |
-| Càng nhiều lượt "muốn", tiền càng to | 1 xu → vài xu → tờ tiền giấy → **cuộn tiền nhỏ** (thang bên dưới) |
+| `req.html` | bản đã ghép mèo (build từ bản live main — upload đè là đúng) |
+| `sw.js` | cache **v5** → app PWA cài sẵn tự nhận bản mới sau 1–2 lần mở |
 
-## Thang tiền của mèo (muốn đổi thì nói)
+## Thang tiền của mèo
 
-| Số lượt muốn | Mèo ngậm |
+| Lượt muốn (tổng) | Mèo ngậm |
 |---|---|
-| 0 – 1 | 🪙 1 đồng xu |
-| 2 – 4 | 🪙🪙 vài đồng xu |
-| 5 – 9 | 💵 tờ tiền giấy |
-| 10 trở lên | 🧾 cuộn tiền nhỏ |
+| 0 – 1 | 🪙 1 xu |
+| 2 – 4 | 🪙🪙 vài xu |
+| 5 – 9 | 💵 tiền giấy |
+| 10+ | 🧾 cuộn tiền nhỏ |
 
-Lên mức mới → mèo **tung xu + đổi tiền bằng hoạt ảnh pop**; nền chạy càng nhiều người muốn càng vui.
+Muốn đổi ngưỡng: sửa hàm `wishStage(n)` trong `req.html` (1 dòng).
 
-## Mở bản test thế nào
+## 📎 Đưa AI khác sửa — gửi 3 file
 
-- **Link bình thường** → `req-slot-test.html` → thấy mèo + bấm vào mèo để thử popup
-- **Link #ADMIN** → `req-slot-test.html#admin` → mật khẩu bản thử: **admin** → thấy tổng lượt muốn (số XX) + nút **"＋ Mở thêm slot cho tháng này"**
-- Mở **2 tab** (1 tab thường, 1 tab #admin) → bấm nút mở slot ở tab admin → tab thường đổi màu xanh "Có slot mới" **ngay lập tức**
-- Khung vàng "CÔNG CỤ THỬ": ＋1 / ＋5 lượt muốn (giả) để xem mèo lên tiền nhanh mà không cần người thật
+1. `req.html` (chỗ ghi chú `MÈO GOM XU` — mèo, popup, thang tiền, chữ nằm hết ở đó)
+2. `req-slot-supabase.sql` (bảng + hàm RPC)
+3. `sw.js` (chỉ để bump cache khi thay đổi)
 
-## Giới hạn bản test (nói rõ)
+## Test đã chạy
 
-- Dữ liệu nằm **trên máy này** (localStorage) — chưa nối mạng. Đủ để duyệt hình + trải nghiệm + màn #admin.
-- Duyệt xong ưng → tôi **ghép vào req.html thật**: mèo thay vào màn "Tạm đóng nhận yêu cầu", dùng RPC Supabase (`req-slot-supabase.sql` — chạy 1 lần) + mật khẩu quản trị hiện có của `req.html#admin` + auto-refresh 20 giây đã có sẵn → đếm đúng mọi thiết bị, thật sự đồng bộ.
-- Chưa ưng chỗ nào (nhân vật mèo, thang tiền, chữ trong popup) → nói, sửa bản test trước khi ghép.
-
-## File trong ZIP
-
-| File | Là gì |
-|---|---|
-| `req-slot-test.html` | Bản test mở bằng trình duyệt (1 file tự chứa, không cần cài gì) |
-| `req-slot-supabase.sql` | Dự thảo SQL cho bản thật — **chưa cần chạy**, khi ghép mới chạy |
-| `HUONG-DAN-BAN-THU-SLOT.md` | File này |
-
-## Nếu đưa AI khác
-
-Gửi `req-slot-test.html` + `req.html` + `req-slot-supabase.sql` — đủ cả: mèo, popup, thang tiền, SQL mẫu, và req.html thật (chỗ `v-locked`) là chỗ sẽ ghép.
+`test-req-cat.js` — **38/38 pass** (màn khoá hiện mèo, popup gửi đúng kỳ + vé máy, chống spam,
+SQL-chưa-chạy không vỡ trang, ADMIN số trần trụi, giữ nguyên page-transition/music/chrome) +
+toàn bộ suite cũ: 29 + 38 + 19 + 18 + 41 + 22 — **tổng 205 check, 0 fail**.
