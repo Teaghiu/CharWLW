@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản thử — Slot REQ "Mèo gom xu" · TeaGhiu</title>
+<style>
+:root{
+  --purple:#7c5cbf; --purple-d:#6b4dab; --purple-l:#a08be0;
+  --lav-bg:#f6f2fc; --lav-2:#e9e0f6; --ink:#3d3452; --mut:#9b93b5;
+  --ok:#2f7b4e; --ok-bg:#eef8f2; --warn:#b8455f; --warn-bg:#fdeef1;
+  --gold:#F6C445; --gold-d:#DFA32E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(165deg,var(--lav-bg) 0%,#d8cbee 45%,var(--lav-2) 100%);min-height:100vh;color:var(--ink);padding:14px 12px 40px}
+.wrap{max-width:460px;margin:0 auto}
+
+/* ── thanh trên ── */
+.top{display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,#9b83dd,#7c5cbf 60%,#6b4dab);border-radius:16px;padding:12px 14px;color:#fff;box-shadow:0 6px 18px rgba(108,78,168,.25)}
+.top .mark{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.top b{font-size:14.5px}
+.top .sub{font-size:11px;opacity:.85}
+.sw{margin-left:auto;display:flex;gap:6px}
+.sw a{font-size:11px;font-weight:800;text-decoration:none;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.sw a.on{background:#fff;color:var(--purple-d)}
+.mode{font-size:11.5px;line-height:1.5;background:#fff8e6;border:1px solid #f2dfae;color:#8a6d1f;border-radius:12px;padding:8px 11px;margin:10px 0 14px}
+
+/* ── thẻ chung ── */
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(108,78,168,.16);margin-bottom:14px}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(100deg,#9c8ac9,#7f6ab3);color:#fff;font-weight:800;font-size:13.5px}
+.hd.admin{background:linear-gradient(100deg,#6a4dab,#563a92)}
+.x{width:26px;height:26px;border-radius:8px;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+.body{padding:14px}
+.foot{font-size:11.5px;color:var(--mut);margin-top:10px}
+.btn{border:0;border-radius:12px;font-weight:800;font-size:13px;padding:10px 14px;cursor:pointer;font-family:inherit}
+.btn.ok{background:linear-gradient(135deg,#9b83dd,#7c5cbf);color:#fff;box-shadow:0 4px 12px rgba(124,92,191,.35)}
+.btn.ok:active{transform:translateY(1px) scale(.985)}
+.btn.ghost{background:#f1ecf9;color:var(--purple-d);border:1px solid #e2d6f8}
+.btn.soft{background:#eef8f2;color:var(--ok);border:1px solid #cfeadd}
+.btn[disabled]{opacity:.55;cursor:default}
+
+/* ── SÂN KHẤU MÈO ── */
+.cat-stage{position:relative;height:215px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#F3EDFB,#E7DDF5);border:1px solid #e6dcf6;cursor:pointer;user-select:none}
+.cat-bg{position:absolute;inset:-10px -60px;background:repeating-linear-gradient(90deg,rgba(124,92,191,.10) 0 16px,rgba(255,255,255,0) 16px 34px);animation:run .9s linear infinite}
+.cat-paws{position:absolute;left:0;right:0;bottom:6px;font-size:20px;letter-spacing:14px;color:rgba(124,92,191,.28);white-space:nowrap;animation:walk 2.6s linear infinite}
+@keyframes run{to{transform:translateX(34px)}}
+@keyframes walk{to{transform:translateX(-50%)}}
+.cat-wrap{position:absolute;left:50%;top:16px;transform:translateX(-50%);animation:shakeIn .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes shakeIn{0%{transform:translateX(-50%) rotate(-8deg) scale(.5);opacity:0}55%{transform:translateX(-50%) rotate(5deg) scale(1.06);opacity:1}78%{transform:translateX(-50%) rotate(-3deg)}100%{transform:translateX(-50%) rotate(0)}}
+svg.cat{display:block;width:250px;height:auto}
+svg.cat .head{transform-box:fill-box;transform-origin:50% 60%;animation:chew .5s ease-in-out infinite alternate}
+@keyframes chew{from{transform:rotate(-2.4deg) translateY(0)}to{transform:rotate(2.2deg) translateY(1.6px)}}
+svg.cat .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.8s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+svg.cat .money>g{display:none}
+svg.cat.st1 .m1{display:block}
+svg.cat.st2 .m2{display:block}
+svg.cat.st3 .m3{display:block}
+svg.cat.st4 .m4{display:block}
+svg.cat .spk{transform-box:fill-box;transform-origin:center;animation:spkp 1.6s ease-in-out infinite}
+svg.cat .spk.s2{animation-delay:.5s}
+svg.cat .spk.s3{animation-delay:1s}
+@keyframes spkp{0%,100%{transform:scale(.4);opacity:.15}50%{transform:scale(1.1);opacity:.95}}
+.stage-cap{position:absolute;left:8px;right:8px;bottom:32px;text-align:center;font-size:12px;font-weight:800;color:#5d4a8a;background:rgba(255,255,255,.82);border-radius:999px;padding:6px 10px;pointer-events:none}
+.tap-hint{position:absolute;top:10px;right:12px;font-size:11px;font-weight:800;color:#7c5cbf;background:#fff;border:1px solid #e2d6f8;border-radius:999px;padding:4px 9px;animation:tapPulse 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes tapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.toss{position:absolute;left:50%;top:42%;font-size:20px;pointer-events:none;animation:toss .9s ease-out forwards}
+@keyframes toss{0%{transform:translate(-50%,0) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx,20px)),-78px) rotate(200deg);opacity:0}}
+.moneyPop{animation:moneyPop .5s cubic-bezier(.2,1.7,.4,1)}
+@keyframes moneyPop{0%{transform:scale(.3)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* ── hộp khoá / mở ── */
+.lockbox{background:#faf7ff;border:1px solid #e6dcf6;border-radius:14px;padding:12px 14px;margin-top:12px}
+.lockbox h3{font-size:14px;color:var(--purple-d);display:flex;align-items:center;gap:7px}
+.lockbox p{font-size:12.5px;color:#6d6390;margin-top:6px;line-height:1.5}
+.hint{font-size:12px!important;color:var(--purple)!important;font-weight:700}
+.openbox{background:var(--ok-bg);border:1px solid #cfeadd;border-radius:14px;padding:14px;margin-top:12px;text-align:center}
+.openbox b{color:var(--ok);font-size:14px}
+.openbox p{font-size:12.5px;color:#4a7d5e;margin:6px 0 10px}
+
+/* ── popup ── */
+.scrim{position:fixed;inset:0;background:rgba(40,28,68,.45);z-index:60;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,380px);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(40,28,68,.4);animation:popIn .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{from{transform:translate(-50%,-46%) scale(.85);opacity:0}}
+.p-hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:linear-gradient(100deg,#9c8ac9,#7f6ab3);color:#fff;font-weight:800;font-size:13px}
+.p-cat{display:grid;place-items:center;background:linear-gradient(180deg,#F3EDFB,#fff);padding:6px 0 0}
+.p-cat svg.cat{width:150px}
+.p-body{padding:6px 18px 14px;text-align:center}
+.p-body h3{font-size:16px;color:var(--purple-d);margin:6px 0 4px}
+.p-body p{font-size:12.5px;color:#6d6390;line-height:1.55}
+.p-body .q{font-size:14.5px!important;font-weight:900;color:var(--ink)!important;margin:8px 0 12px}
+.p-btns{display:flex;gap:9px;justify-content:center}
+.p-btns .btn{flex:1}
+.info{font-size:11.5px!important;color:var(--mut)!important;margin-top:10px}
+
+/* ── admin ── */
+.adm-total{background:#faf7ff;border:1px solid #e6dcf6;border-radius:14px;padding:12px;text-align:center;margin-top:12px}
+.adm-total .lbl{font-size:12px;color:var(--mut);font-weight:700}
+.adm-total .big{font-size:42px;font-weight:900;color:var(--purple-d);line-height:1.15}
+.pill{font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px}
+.pill.closed{background:var(--warn-bg);color:var(--warn);border:1px solid #f6ccd6}
+.pill.open{background:var(--ok-bg);color:var(--ok);border:1px solid #cfeadd}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px}
+.adm-tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.adm-tools .btn{font-size:11.5px;padding:7px 10px}
+.gate{padding:16px;text-align:center}
+.gate input{width:100%;padding:11px;border:1.5px solid #e2d6f8;border-radius:12px;font-size:14px;margin:10px 0;outline:none;font-family:inherit}
+.gate input:focus{border-color:var(--purple-l)}
+.shake{animation:gateShake .4s}
+@keyframes gateShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* ── công cụ thử ── */
+.tools{background:#fff8e6;border:1px dashed #f2dfae;border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.tools b{font-size:11.5px;color:#8a6d1f;display:block;margin-bottom:8px}
+.tools .btn{font-size:11.5px;padding:7px 10px;margin:2px 4px 2px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#3d3452;color:#fff;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .cat-bg,.cat-paws,.cat-wrap,svg.cat .head,svg.cat .eye,svg.cat .spk,.tap-hint{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="mark">🐱</div>
+    <div><b>BẢN THỬ — Slot REQ "Mèo gom xu"</b><div class="sub">Chưa ghép vào req.html — chỉ để xem thử</div></div>
+    <nav class="sw"><a href="#" id="swU">Người dùng</a><a href="#admin" id="swA">#ADMIN</a></nav>
+  </div>
+
+  <div class="mode">🔧 <b>Chế độ THỬ:</b> dữ liệu chỉ nằm trên <b>máy này</b> (mở 2 tab sẽ tự dò thấy nhau như 2 người — không cần tải lại trang). Bản thật sẽ nối Supabase để đếm đúng mọi thiết bị (file SQL đã kèm, <i>chưa cần chạy</i>).</div>
+
+  <!-- ═══════════ PHÍA NGƯỜI DÙNG ═══════════ -->
+  <section id="v-user">
+    <div class="card" id="reqCard">
+      <div class="hd"><span>REQ — Tạm đóng nhận yêu cầu</span><button class="x" id="btnCardX" title="Đóng" aria-label="Đóng">✕</button></div>
+      <div class="body">
+        <div class="cat-stage" id="catStage" role="button" tabindex="0" aria-label="Bấm vào mèo để xem lựa chọn">
+          <div class="cat-bg"></div>
+          <div class="cat-paws">🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾</div>
+          <div class="cat-wrap" id="catWrapBig"></div>
+          <span class="tap-hint">👆 Bấm vào mèo!</span>
+          <div class="stage-cap" id="stageCap">…</div>
+        </div>
+
+        <div class="lockbox" id="lockbox">
+          <h3>🔒 <span>Tháng này đã hết lượt</span></h3>
+          <p>Bạn đã dùng hết <b>1 lượt yêu cầu</b> trong <b id="monthLbl1">tháng …</b>.</p>
+          <p class="hint">Bấm vào mèo trên kia để nói chuyện với nó 👆</p>
+        </div>
+
+        <div class="openbox" id="openbox" hidden>
+          <b>🎉 Có slot mới trong <span id="monthLbl2">tháng …</span>!</b>
+          <p>ADMIN vừa mở thêm slot — form REQ mở bình thường như đầu tháng.</p>
+          <button class="btn soft" id="btnDemoForm">Mở form REQ (giả lập)</button>
+        </div>
+
+        <p class="foot">Đang có người chờ thêm slot — <b>không cần tải lại trang</b>, trạng thái tự cập nhật.</p>
+      </div>
+    </div>
+    <button class="btn ghost" id="btnReopen" hidden style="width:100%;margin-bottom:14px">↩ Mở lại thẻ REQ</button>
+
+    <div class="tools" id="tools">
+      <b>🧪 CÔNG CỤ THỬ (chỉ có trong bản test — để xem mèo đổi tiền)</b>
+      <button class="btn ghost" id="tPlus1">＋1 lượt muốn (giả)</button>
+      <button class="btn ghost" id="tPlus5">＋5 lượt muốn (giả)</button>
+      <button class="btn ghost" id="tWipe">Xoá lượt muốn máy này</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ PHÍA #ADMIN ═══════════ -->
+  <section id="v-admin" hidden>
+    <div class="card" id="admGate">
+      <div class="hd admin"><span>👑 #ADMIN — Vào quản trị</span></div>
+      <div class="gate">
+        <p style="font-size:12.5px;color:var(--mut)">Nhập mật khẩu quản trị<br>(<b>bản thử mật khẩu là: admin</b>)</p>
+        <input type="password" id="admPass" placeholder="Mật khẩu quản trị">
+        <button class="btn ok" id="admGo" style="width:100%">Vào quản trị</button>
+      </div>
+    </div>
+
+    <div class="card" id="admCard" hidden>
+      <div class="hd admin"><span>👑 #ADMIN — Quản lý lượt muốn</span><button class="x" id="admX" aria-label="Đóng">✕</button></div>
+      <div class="body">
+        <div class="adm-total">
+          <div class="lbl">📊 Tổng lượt muốn tháng này</div>
+          <div class="big" id="wishTotal">0</div>
+        </div>
+        <div class="row"><span>Trạng thái hiện tại</span><span class="pill closed" id="admPill">Đã hết slot</span></div>
+        <p class="foot" style="margin-top:6px">Người dùng không thể thêm slot trực tiếp — mèo chỉ <b>gom lượt muốn</b> rồi báo lên đây.</p>
+        <button class="btn ok" id="btnOpenSlot" style="width:100%;margin-top:12px">＋ Mở thêm slot cho tháng này</button>
+        <div class="adm-tools">
+          <button class="btn ghost" id="btnCloseSlot">(thử) Đóng lại slot</button>
+          <button class="btn ghost" id="btnWipeWish">(thử) Xoá hết lượt muốn</button>
+        </div>
+        <p class="foot">🔒 Chỉ ADMIN mới có quyền mở thêm slot. Sau khi mở, hệ thống sẽ cập nhật <b>ngay lập tức</b> cho mọi người.</p>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /wrap -->
+
+<!-- ═══════════ POPUP ═══════════ -->
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="pop" hidden>
+  <div class="p-hd"><span>REQ — Tạm đóng nhận yêu cầu</span><button class="x" id="popX" aria-label="Đóng">✕</button></div>
+  <div class="p-cat" id="catWrapSmall"></div>
+  <div class="p-body">
+    <div id="popAsk">
+      <h3>🐾 Tháng này đã hết lượt 🐾</h3>
+      <p>Bạn đã dùng hết 1 lượt yêu cầu trong <b id="monthLbl3">tháng …</b>.</p>
+      <p class="q">Liệu bạn có muốn thêm 1 slot?</p>
+      <div class="p-btns">
+        <button class="btn ghost" id="btnLater">Để sau</button>
+        <button class="btn ok" id="btnWant">＋ Tôi muốn thêm</button>
+      </div>
+      <p class="info">ℹ️ Mỗi tháng chỉ có 1 lượt miễn phí. Bạn có thể yêu cầu thêm slot nếu cần thiết.</p>
+    </div>
+    <div id="popDone" hidden>
+      <h3>Đã ghi nhận! ✨</h3>
+      <p>Mèo vừa nhét thêm tiền vào miệng — ADMIN sẽ thấy lượt muốn của bạn ở trang #ADMIN.</p>
+      <div class="p-btns" style="margin-top:12px"><button class="btn ok" id="popDoneX">Đóng</button></div>
+    </div>
+    <div id="popAlready" hidden>
+      <h3>Bạn đã chọn rồi 💛</h3>
+      <p>Cảm ơn bạn — mỗi thiết bị chỉ ghi nhận <b>1 lượt muốn</b> để công bằng.</p>
+      <div class="p-btns" style="margin-top:12px"><button class="btn ok" id="popAlreadyX">Đóng</button></div>
+    </div>
+    <p class="foot">Đang có người muốn thêm slot — <b>không cần tải lại trang</b>, trạng thái tự cập nhật.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   BẢN THỬ — SLOT REQ "MÈO GOM XU" (mọi thứ chạy cục bộ, không server)
+   Bản thật sẽ: thay localStorage bằng RPC Supabase (req-slot-supabase.sql)
+   + ghép vào req.html (view v-locked) + dùng pass quản trị hiện có.
+   ════════════════════════════════════════════════════════════════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const KEY = 'req_slot_test_v1';
+const ADMIN_PASS = 'admin';   /* bản thử — bản thật dùng pass quản trị của req.html#admin */
+
+/* ── tháng theo giờ VN ── */
+function vnNow(){
+  const now = new Date();
+  return new Date(now.getTime() + (7*60 + now.getTimezoneOffset())*60000);
+}
+function periodInfo(){
+  const d = vnNow(), y = d.getFullYear(), m = d.getMonth()+1;
+  return { period: y + '-' + String(m).padStart(2,'0'), label: 'tháng ' + m + '/' + y };
+}
+
+/* ── dữ liệu thử (localStorage) ── */
+function load(){
+  const p = periodInfo().period;
+  try{
+    const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (o && o.period === p) return o;
+  }catch(e){}
+  return { period: p, wishes: 0, extra: 0, wished: [] };
+}
+function save(o){
+  o.period = periodInfo().period;
+  localStorage.setItem(KEY, JSON.stringify(o));
+  try{ if (bc) bc.postMessage(KEY); }catch(e){}
+}
+function deviceId(){
+  let d = localStorage.getItem('req_slot_device_v1');
+  if (!d){ d = 'dev-' + Math.random().toString(16).slice(2,8); localStorage.setItem('req_slot_device_v1', d); }
+  return d;
+}
+
+/* ── đồng bộ giữa các tab KHÔNG cần tải lại ── */
+let bc = null;
+try{ bc = new BroadcastChannel('req_slot_test'); bc.onmessage = () => render(); }catch(e){}
+window.addEventListener('storage', e => { if (!e.key || e.key === KEY) render(); });
+setInterval(() => { if (!document.hidden) render(); }, 3000);
+
+/* ── mức tiến của mèo: càng nhiều lượt muốn, tiền càng lớn ──
+   0–1 muốn → 1 đồng xu | 2–4 → vài xu | 5–9 → tờ tiền giấy | 10+ → cuộn tiền nhỏ */
+function stageFor(n){ return n >= 10 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : 1; }
+const CAPS = {
+  1: '🪙 Mèo mới ngậm được 1 xu — chưa có ai muốn thêm',
+  2: '🪙🪙 Vài xu rồi! Đã có người muốn thêm slot',
+  3: '💵 Lên tiền giấy! Nhiều người muốn thêm lắm',
+  4: '🧾✨ CUỘN TIỀN — lượt muốn nổ luôn!'
+};
+
+/* ── SVG MÈO (SVG + CSS, không dùng GIF) ── */
+function catSVG(){
+  return `<svg class="cat st1" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M162 122 q26 -4 24 -24 q-2 -13 -16 -11" fill="none" stroke="#E4DAEE" stroke-width="11" stroke-linecap="round"/>
+  <ellipse cx="120" cy="124" rx="45" ry="21" fill="#FCFAF6" stroke="#E4DAEE" stroke-width="2"/>
+  <ellipse cx="120" cy="128" rx="26" ry="12" fill="#F3EDFB"/>
+  <g class="head">
+    <path d="M90 44 L82 18 L110 33 Z" fill="#FCFAF6" stroke="#E4DAEE" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M91 38 L87 25 L102 33 Z" fill="#F6C7D0"/>
+    <path d="M150 44 L158 18 L130 33 Z" fill="#A9AFB8" stroke="#98A0AA" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M149 38 L153 25 L138 33 Z" fill="#C7CCD2"/>
+    <circle cx="120" cy="70" r="40" fill="#FCFAF6" stroke="#E4DAEE" stroke-width="2"/>
+    <path d="M128 32 a40 40 0 0 1 30 24 q-18 4 -34 0 z" fill="#AEB4BC" opacity=".85"/>
+    <circle class="eye" cx="104" cy="66" r="6" fill="#3A3134"/>
+    <circle cx="106" cy="63.5" r="1.8" fill="#fff"/>
+    <circle class="eye" cx="136" cy="66" r="6" fill="#3A3134"/>
+    <circle cx="138" cy="63.5" r="1.8" fill="#fff"/>
+    <ellipse cx="90" cy="80" rx="7" ry="4" fill="#F6BFCB" opacity=".7"/>
+    <ellipse cx="150" cy="80" rx="7" ry="4" fill="#F6BFCB" opacity=".7"/>
+    <path d="M86 76 L64 72 M86 82 L65 84" stroke="#D9CFE4" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M154 76 L176 72 M154 82 L175 84" stroke="#D9CFE4" stroke-width="1.6" stroke-linecap="round"/>
+    <path class="mouth" d="M112 88 q8 6 16 0" fill="none" stroke="#B08D96" stroke-width="2" stroke-linecap="round"/>
+    <g class="money">
+      <g class="m1">
+        <circle cx="120" cy="90" r="15" fill="#F6C445" stroke="#DFA32E" stroke-width="3"/>
+        <circle cx="120" cy="90" r="9.5" fill="none" stroke="#E9B838" stroke-width="2"/>
+        <circle cx="120" cy="88" r="2.6" fill="#C98F1F"/>
+        <circle cx="116" cy="92" r="1.5" fill="#C98F1F"/><circle cx="120" cy="93" r="1.5" fill="#C98F1F"/><circle cx="124" cy="92" r="1.5" fill="#C98F1F"/>
+      </g>
+      <g class="m2">
+        <circle cx="105" cy="93" r="12" fill="#F6C445" stroke="#DFA32E" stroke-width="2.6"/>
+        <circle cx="134" cy="95" r="12" fill="#F6C445" stroke="#DFA32E" stroke-width="2.6" transform="rotate(10 134 95)"/>
+        <circle cx="119" cy="78" r="12" fill="#FFD873" stroke="#DFA32E" stroke-width="2.6"/>
+        <circle cx="119" cy="78" r="7" fill="none" stroke="#E9B838" stroke-width="1.8"/>
+      </g>
+      <g class="m3">
+        <rect x="90" y="72" width="36" height="20" rx="3" fill="#8FCB9B" stroke="#5FA36F" stroke-width="2" transform="rotate(-10 108 82)"/>
+        <rect x="97" y="79" width="9" height="6" rx="1" fill="#5FA36F" transform="rotate(-10 108 82)"/>
+        <rect x="112" y="82" width="36" height="20" rx="3" fill="#A5D8AF" stroke="#5FA36F" stroke-width="2" transform="rotate(12 130 92)"/>
+        <circle cx="120" cy="103" r="10" fill="#F6C445" stroke="#DFA32E" stroke-width="2.4"/>
+      </g>
+      <g class="m4">
+        <rect x="100" y="78" width="40" height="17" fill="#8FCB9B" stroke="#5FA36F" stroke-width="2"/>
+        <ellipse cx="120" cy="78" rx="20" ry="7.5" fill="#A9D8B4" stroke="#5FA36F" stroke-width="2"/>
+        <rect x="115" y="70" width="9" height="27" rx="2.5" fill="#5FA36F"/>
+        <circle cx="99" cy="99" r="9" fill="#F6C445" stroke="#DFA32E" stroke-width="2.2"/>
+      </g>
+    </g>
+    <rect x="97" y="97" width="15" height="21" rx="7" fill="#FCFAF6" stroke="#E4DAEE" stroke-width="2" transform="rotate(-9 104 107)"/>
+    <rect x="128" y="97" width="15" height="21" rx="7" fill="#FCFAF6" stroke="#E4DAEE" stroke-width="2" transform="rotate(9 135 107)"/>
+    <path class="spk s1" transform="translate(72,40)" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#F6C445"/>
+    <path class="spk s2" transform="translate(170,48)" d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4 Z" fill="#F6C445"/>
+    <path class="spk s3" transform="translate(88,16)" d="M0 -4 L1.2 -1.2 L4 0 L1.2 1.2 L0 4 L-1.2 1.2 L-4 0 L-1.2 -1.2 Z" fill="#E9A2C0"/>
+  </g>
+</svg>`;
+}
+$('#catWrapBig').innerHTML = catSVG();
+$('#catWrapSmall').innerHTML = catSVG();
+
+/* ──.render ── */
+let lastStage = 0;
+function render(){
+  const o = load(), p = periodInfo();
+  const st = stageFor(o.wishes);
+
+  /* mèo + nhãn mức tiền */
+  document.querySelectorAll('svg.cat').forEach(s => s.setAttribute('class', 'cat st' + st));
+  $('#stageCap').textContent = CAPS[st];
+  if (lastStage && st > lastStage) tossCoins();
+  lastStage = st;
+
+  /* nhãn tháng */
+  ['monthLbl1','monthLbl2','monthLbl3'].forEach(id => { const el = $('#' + id); if (el) el.textContent = p.label; });
+
+  /* trạng thái còn/không slot */
+  const hasSlot = o.extra > 0;
+  $('#lockbox').hidden = hasSlot;
+  $('#openbox').hidden = !hasSlot;
+
+  /* admin */
+  $('#wishTotal').textContent = o.wishes;   /* số trần trụi XX — không XX/XX */
+  const pill = $('#admPill');
+  pill.textContent = hasSlot ? 'Còn slot' : 'Đã hết slot';
+  pill.className = 'pill ' + (hasSlot ? 'open' : 'closed');
+
+  /* nút "muốn thêm" nếu máy này đã chọn */
+  const mine = o.wished.includes(deviceId());
+  const bw = $('#btnWant');
+  bw.disabled = mine;
+  bw.textContent = mine ? '✓ Đã chọn rồi' : '＋ Tôi muốn thêm';
+}
+
+/* ── tung xu khi lên mức ── */
+function tossCoins(){
+  const stage = $('#catStage');
+  for (let i = 0; i < 4; i++){
+    const c = document.createElement('span');
+    c.className = 'toss'; c.textContent = '🪙';
+    c.style.setProperty('--dx', (Math.random()*120 - 60).toFixed(0) + 'px');
+    c.style.animationDelay = (i*90) + 'ms';
+    stage.appendChild(c);
+    setTimeout(() => c.remove(), 1100);
+  }
+}
+
+/* ── popup ── */
+function popOpen(){
+  const o = load();
+  if (o.extra > 0){ toast('Đang có slot mới — form REQ mở bình thường! 🎉'); return; }
+  $('#popAsk').hidden = false; $('#popDone').hidden = true; $('#popAlready').hidden = true;
+  $('#scrim').hidden = false; $('#pop').hidden = false;
+  const mine = o.wished.includes(deviceId());
+  if (mine){ $('#popAsk').hidden = true; $('#popAlready').hidden = false; }
+}
+function popClose(){ $('#scrim').hidden = true; $('#pop').hidden = true; }
+
+function addWish(byDevice){
+  const o = load();
+  if (byDevice){
+    const d = deviceId();
+    if (o.wished.includes(d)){ $('#popAsk').hidden = true; $('#popDone').hidden = true; $('#popAlready').hidden = false; return; }
+    o.wished.push(d);
+  }
+  o.wishes++; save(o);
+  $('#popAsk').hidden = true; $('#popAlready').hidden = true; $('#popDone').hidden = false;
+  render();
+  toast(stageFor(o.wishes) > stageFor(o.wishes - 1) ? 'Mèo đổi tiền mới rồi! 🪙✨' : 'Đã ghi nhận lượt muốn của bạn 💛');
+}
+
+/* ── toast ── */
+let tId;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(tId); tId = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+/* ── chuyển view người dùng / #admin theo hash ── */
+function applyView(){
+  const isAdmin = location.hash === '#admin';
+  $('#v-user').hidden = isAdmin;
+  $('#v-admin').hidden = !isAdmin;
+  $('#swU').className = isAdmin ? '' : 'on';
+  $('#swA').className = isAdmin ? 'on' : '';
+  $('#swU').setAttribute('href', '#');
+  if (isAdmin) render();
+}
+window.addEventListener('hashchange', applyView);
+
+/* ── sự kiện ── */
+$('#catStage').addEventListener('click', popOpen);
+$('#catStage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') popOpen(); });
+$('#btnCardX').addEventListener('click', () => { $('#reqCard').hidden = true; $('#btnReopen').hidden = false; });
+$('#btnReopen').addEventListener('click', () => { $('#reqCard').hidden = false; $('#btnReopen').hidden = true; });
+$('#btnDemoForm').addEventListener('click', () => toast('Bản thật sẽ mở form REQ như đầu tháng 📝'));
+$('#popX').addEventListener('click', popClose);
+$('#scrim').addEventListener('click', popClose);
+$('#btnLater').addEventListener('click', () => { popClose(); toast('Để sau nhé — mèo vẫn giữ tiền giúp bạn 🐱'); });
+$('#btnWant').addEventListener('click', () => addWish(true));
+$('#popDoneX').addEventListener('click', popClose);
+$('#popAlreadyX').addEventListener('click', popClose);
+
+/* công cụ thử */
+$('#tPlus1').addEventListener('click', () => { const o = load(); o.wishes++; save(o); render(); toast('＋1 lượt muốn (giả) — mèo: "Ngon!" 🪙'); });
+$('#tPlus5').addEventListener('click', () => { const o = load(); o.wishes += 5; save(o); render(); toast('＋5 lượt muốn (giả) — xem mèo đổi tiền chưa?'); });
+$('#tWipe').addEventListener('click', () => { const o = load(); o.wishes = 0; o.wished = []; save(o); render(); toast('Đã xoá lượt muốn máy này'); });
+
+/* admin */
+function admShow(){
+  const ok = sessionStorage.getItem('req_slot_admin_test') === '1';
+  $('#admGate').hidden = ok; $('#admCard').hidden = !ok;
+}
+$('#admGo').addEventListener('click', () => {
+  if ($('#admPass').value === ADMIN_PASS){
+    sessionStorage.setItem('req_slot_admin_test', '1');
+    admShow(); render(); toast('Xin chào ADMIN 👑');
+  } else {
+    const g = $('#admGate'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+    toast('Sai mật khẩu (bản thử: admin)');
+  }
+});
+$('#admPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#admGo').click(); });
+$('#admX').addEventListener('click', () => { sessionStorage.removeItem('req_slot_admin_test'); admShow(); });
+$('#btnOpenSlot').addEventListener('click', () => {
+  const o = load(); o.extra++; save(o); render();
+  toast('Đã mở thêm 1 slot — mọi tab/thiết bị sẽ thấy NGAY, không cần tải lại 🎉');
+});
+$('#btnCloseSlot').addEventListener('click', () => {
+  const o = load(); o.extra = 0; save(o); render(); toast('(thử) Đã đóng lại slot');
+});
+$('#btnWipeWish').addEventListener('click', () => {
+  const o = load(); o.wishes = 0; o.wished = []; save(o); render(); toast('(thử) Đã xoá hết lượt muốn');
+});
+
+/* init */
+applyView(); admShow(); render();
+</script>
+</body>
+</html>
