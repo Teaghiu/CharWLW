@@ -2,6 +2,7 @@
 const { JSDOM, VirtualConsole } = require('/home/user/CharWLW/.testtmp/node_modules/jsdom');
 const fs = require('fs');
 const DIR = '/home/user/CharWLW/';
+const PERIOD = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
 const HTML = () => fs.readFileSync(DIR + 'req.html', 'utf-8');
 
 function loadPage(hash, opts = {}) {
@@ -21,10 +22,10 @@ function loadPage(hash, opts = {}) {
         let body = {}; try { body = JSON.parse(o.body || '{}'); } catch (e) {}
         win.__rpc.push({ fn, args: body });
         const reply = d => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(d) });
-        if (fn === 'req_status') return reply({ period: '2027-01', quota: 1, used: 1, waiting: 2 });
+        if (fn === 'req_status') return reply({ period: PERIOD, quota: opts.open ? 2 : 1, used: 1, waiting: 2 });
         if (fn === 'req_wish_count') return win.__failWishRPC ? Promise.reject(new Error('function not found')) : reply(7);
         if (fn === 'req_wish_add') { win.__wishAdded.push(body); return win.__failWishRPC ? Promise.reject(new Error('function not found')) : reply(8); }
-        if (fn === 'req_admin_overview') return reply({ ok: true, status: { period: '2027-01', quota: 1, used: 1, waiting: 2 }, requests: [], waitlist: [] });
+        if (fn === 'req_admin_overview') return reply({ ok: true, status: { period: PERIOD, quota: opts.open ? 2 : 1, used: 1, waiting: 2 }, requests: [], waitlist: [] });
         if (fn === 'req_my') return reply({ ok: false });
         return reply(null);
       };
@@ -55,6 +56,11 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     ok(/TIỀN GIẤY|tiền giấy/i.test(stage.querySelector('.stage-cap').textContent), 'count RPC = 7 → caption TIỀN GIẤY (thang 5–9)');
     ok(/st3/.test(d.querySelector('#catWrap svg').getAttribute('class')), 'mèo ở mức st3 (tiền giấy)');
     ok(w.__rpc.some(r => r.fn === 'req_wish_count'), 'refresh() có gọi req_wish_count');
+    const entryCat = d.getElementById('entrySlotCat');
+    ok(!entryCat.hidden, 'hết slot → hiện mèo nhỏ tại phần Xem trạng thái');
+    ok(entryCat.tagName === 'BUTTON', 'mèo nhỏ là nút bấm thật (hỗ trợ bàn phím)');
+    ok(entryCat.querySelectorAll('svg.kitten').length === 1, 'nút REQ–Slot có mèo SVG hoạt ảnh');
+    ok(/st3/.test(entryCat.querySelector('svg').getAttribute('class')), 'mèo nhỏ đồng bộ thang tiền với mèo lớn');
     ok(errors.length === 0, 'không lỗi runtime');
   }
 
@@ -63,18 +69,18 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     const { dom, errors } = loadPage('');
     const w = dom.window, d = w.document;
     await sleep(700);
-    d.getElementById('catStage').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+    d.getElementById('entrySlotCat').click();
     await sleep(50);
-    ok(!d.getElementById('wishPop').hidden, 'bấm mèo → popup hiện');
+    ok(!d.getElementById('wishPop').hidden, 'bấm mèo nhỏ tại Xem trạng thái → popup REQ–Slot hiện');
     ok(/Liệu bạn có muốn thêm 1 slot\?/.test(d.getElementById('wishAsk').textContent), 'đúng câu hỏi mockup');
     ok(/Để sau/.test(d.getElementById('btnWLater').textContent) && /Tôi muốn thêm/.test(d.getElementById('btnWant').textContent), '2 nút Để sau / Tôi muốn thêm');
     d.getElementById('btnWant').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
     await sleep(120);
     const add = w.__wishAdded[0];
-    ok(!!add && add.p_period === '2027-01', 'req_wish_add gửi đúng kỳ (p_period=2027-01)');
+    ok(!!add && add.p_period === PERIOD, 'req_wish_add gửi đúng kỳ (p_period = tháng hiện tại)');
     ok(!!add && /^D/.test(add.p_device || ''), 'p_device = vé máy (cmt_device), không phải tài khoản');
     ok(!d.getElementById('wishDone').hidden, 'popup chuyển sang "Đã ghi nhận"');
-    ok(w.localStorage.getItem('req_wish_mine_v1') === '2027-01', 'ghi nhớ máy này đã chọn kỳ 2027-01');
+    ok(w.localStorage.getItem('req_wish_mine_v1') === PERIOD, 'ghi nhớ máy này đã chọn kỳ hiện tại');
     d.getElementById('btnWDone').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
     await sleep(40);
     ok(d.getElementById('wishPop').hidden, 'Đóng → popup ẩn');
@@ -82,7 +88,7 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     await sleep(40);
     ok(!d.getElementById('wishAlready').hidden, 'bấm lại → "mỗi thiết bị 1 lượt"');
     ok(w.__wishAdded.length === 1, 'KHÔNG gửi thêm RPC (chống spam cùng thiết bị)');
-    ok(/st3/.test(d.querySelector('#catWrap svg').getAttribute('class')) || true, 'mèo render lại sau khi thêm (count=8)');
+    ok(/st3/.test(d.querySelector('#catWrap svg').getAttribute('class')), 'mèo render lại sau khi thêm (count=8)');
     ok(errors.length === 0, 'không lỗi runtime');
   }
 
@@ -114,14 +120,26 @@ const ok = (c, m) => { if (c) { pass++; console.log('  ✔ ' + m); } else { fail
     ok(errors.length === 0, 'không lỗi runtime');
   }
 
-  console.log('E) GIỮ NGUYÊN ĐẶC ĐIỂM CỦA BẢN LIVE');
+  console.log('E) CÒN SLOT: ẩn mèo nhỏ, nút yêu cầu vẫn mở form');
+  {
+    const { dom, errors } = loadPage('', { open: true });
+    const d = dom.window.document;
+    await sleep(700);
+    ok(d.getElementById('entrySlotCat').hidden, 'còn slot → ẩn lời mời thêm slot');
+    d.getElementById('openReq').click();
+    ok(d.getElementById('v-form').classList.contains('on'), 'nút gửi yêu cầu cũ vẫn mở form');
+    ok(errors.length === 0, 'không lỗi runtime khi còn slot');
+    dom.window.close();
+  }
+
+  console.log('F) GIỮ NGUYÊN ĐẶC ĐIỂM CỦA BẢN LIVE');
   {
     const s = fs.readFileSync(DIR + 'req.html', 'utf-8');
     const sw = fs.readFileSync(DIR + 'sw.js', 'utf-8');
     ok(s.includes('page-transition.js?v=pt3'), 'giữ page-transition.js?v=pt3');
     ok(s.includes('music-player-v4.js') && s.includes('chrome.js?v=palm2'), 'giữ music-player + chrome.js?v=palm2');
     ok(/Mèo gom xu|cat-stage/i.test(s) && s.includes('req_wish_add'), 'tính năng mới nằm trong req.html');
-    ok(/teaghiu-v5/.test(sw), 'sw.js nâng v5 (app cài đặt tự nhận bản mới)');
+    ok(/teaghiu-v6/.test(sw), 'sw.js nâng v6 (app cài đặt tự nhận bản mới)');
     ok(/page-transition\.js\?v=pt3/.test(sw), 'sw CORE vẫn giữ page-transition?v=pt3');
     ok(s.includes('prefers-reduced-motion'), 'tôn trọng prefers-reduced-motion');
     ok(!/\.gif/i.test(s), 'không dùng GIF');

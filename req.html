@@ -345,6 +345,15 @@ body.sky .sk-sticky .chip.active{background:#1F78B4!important;color:#FFFFFF!impo
 </style>
 <style>
 /* ══════════ MÈO GOM XU — slot REQ ══════════ */
+.entry-slot-cat{display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,340px);margin:14px auto 6px;padding:7px 14px;border:1px solid #C8DDED;border-radius:18px;background:linear-gradient(120deg,#EFF7FC,#fff);color:#33566F;text-align:left;font:inherit;cursor:pointer;box-shadow:0 5px 16px rgba(58,98,151,.12)}
+.entry-slot-cat[hidden]{display:none}
+.entry-slot-cat:hover{background:#E6F1FA}
+.entry-slot-cat:focus-visible{outline:3px solid #4774AE;outline-offset:4px}
+.entry-slot-cat strong{display:block;font-size:14px;color:#3A6297}
+.entry-slot-cat small{display:block;font-size:12px;line-height:1.5}
+.entry-slot-art{flex:0 0 76px;width:76px;pointer-events:none}
+.entry-slot-art svg.kitten{width:76px;height:auto}
+
 .cat-stage{position:relative;height:210px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#EFF6FA,#E2EEF7);border:1px solid #DCE9F2;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .cat-bg{position:absolute;inset:-10px -60px;background:repeating-linear-gradient(90deg,rgba(71,116,174,.10) 0 16px,rgba(255,255,255,0) 16px 34px);animation:catRun .9s linear infinite}
 .cat-paws{position:absolute;left:0;right:0;bottom:6px;font-size:20px;letter-spacing:14px;color:rgba(71,116,174,.28);white-space:nowrap;animation:catWalk 2.6s linear infinite}
@@ -478,6 +487,12 @@ svg.kitten.st4 .m4{display:block}
             <span id="openReqLbl">Gửi yêu cầu</span>
           </button>
         </div>
+
+        <button type="button" class="entry-slot-cat" id="entrySlotCat" hidden aria-label="Mở REQ–Slot để muốn thêm lượt" aria-haspopup="dialog" aria-controls="wishPop">
+          <span class="entry-slot-art" id="entrySlotArt" aria-hidden="true"></span>
+          <span><strong>REQ–Slot</strong><small>Muốn thêm lượt? Bấm mèo nhé! 🐾</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
 
         <p class="tiny" id="privacyNote">
           Mã yêu cầu và nội dung chỉ hiện trên máy bạn và trong trang quản trị của chủ trang.<br>
@@ -846,13 +861,13 @@ svg.kitten.st4 .m4{display:block}
 
 <!-- ══════════ POPUP MÈO GOM XU ══════════ -->
 <div class="wish-scrim" id="wishScrim" hidden></div>
-<div class="wish-pop" id="wishPop" hidden>
-  <div class="wish-hd"><span>REQ — Tạm đóng nhận yêu cầu</span><button class="wish-x" id="wishX" aria-label="Đóng">✕</button></div>
+<div class="wish-pop" id="wishPop" role="dialog" aria-modal="true" aria-labelledby="wishTitle" hidden>
+  <div class="wish-hd"><span id="wishTitle">REQ–Slot · Muốn thêm lượt?</span><button class="wish-x" id="wishX" aria-label="Đóng">✕</button></div>
   <div class="wish-cat" id="wishCat"></div>
   <div class="wish-bd">
     <div id="wishAsk">
       <h3>🐾 Tháng này đã hết lượt 🐾</h3>
-      <p>Bạn đã dùng hết <b>1 lượt yêu cầu</b> trong <b class="wish-month">tháng này</b>.</p>
+      <p>Slot yêu cầu của <b class="wish-month">tháng này</b> đã được nhận đủ.</p>
       <p class="q">Liệu bạn có muốn thêm 1 slot?</p>
       <div class="btns">
         <button class="btn ghost" id="btnWLater">Để sau</button>
@@ -1402,6 +1417,10 @@ function catSVG() {
 function renderCat() {
   const wrap = $('#catWrap');
   if (wrap && !wrap.querySelector('svg')) wrap.innerHTML = catSVG();
+  const entryCat = $('#entrySlotCat');
+  entryCat.hidden = !Srv.status || slotsLeft() > 0;
+  const entryArt = $('#entrySlotArt');
+  if (!entryArt.querySelector('svg')) entryArt.innerHTML = catSVG();
   const mini = $('#wishCat');
   if (mini && !mini.querySelector('svg')) mini.innerHTML = catSVG();
   const n = Wish.active && typeof Wish.count === 'number' ? Wish.count : 0;
@@ -1437,6 +1456,7 @@ async function wishAdd() {
     toast('Tính năng "muốn thêm slot" chưa bật trên máy chủ — TeaGhiu cần chạy file SQL nâng cấp trước.', 'err');
   }
 }
+$('#entrySlotCat').onclick = () => { renderCat(); wishPopShow('ask'); };
 $('#catStage').addEventListener('click', () => wishPopShow('ask'));
 $('#catStage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wishPopShow('ask'); } });
 $('#wishX').onclick = wishPopHide;
